@@ -1,0 +1,71 @@
+{
+ "method": "Stammlagen aus waagerechten Schnitten durch den Splat, in Originalfotos geprüft",
+ "street_azimuth_deg": 60,
+ "trees": [
+  {
+   "key": "A",
+   "foot_splat": [
+    -6.56,
+    0.351,
+    13.507
+   ],
+   "crown_axis_splat": [
+    -6.527,
+    -4.742,
+    13.246
+   ]
+  },
+  {
+   "key": "B",
+   "foot_splat": [
+    -1.825,
+    0.302,
+    13.49
+   ],
+   "crown_axis_splat": [
+    -1.868,
+    -4.789,
+    13.54
+   ]
+  },
+  {
+   "key": "C",
+   "foot_splat": [
+    -6.985,
+    0.208,
+    -3.276
+   ],
+   "crown_axis_splat": [
+    -7.191,
+    -4.892,
+    -3.071
+   ]
+  },
+  {
+   "key": "D",
+   "foot_splat": [
+    -2.293,
+    0.177,
+    -3.443
+   ],
+   "crown_axis_splat": [
+    -2.562,
+    -4.895,
+    -3.198
+   ]
+  },
+  {
+   "key": "E",
+   "foot_splat": [
+    -2.62,
+    -0.008,
+    -9.659
+   ],
+   "crown_axis_splat": [
+    -2.988,
+    -5.072,
+    -10.161
+   ]
+  }
+ ]
+}

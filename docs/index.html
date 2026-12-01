@@ -10,8 +10,11 @@
 <div class="panel">
   <h1>Friedrich-Ebert-Str. / Obere Grünewalder Str.</h1>
   <p class="muted">Gaussian Splat im 3D-Mesh der Stadt Wuppertal</p>
-  <p id="status">Lädt …</p>
-  <p id="mesherror"></p>
+  <div id="loading" role="status" aria-live="polite">
+    <div class="load" data-load="splat" data-state="busy"><div class="loadhead"><span>Splat</span><span class="loadtext">wartet …</span></div><progress max="1" value="0" aria-label="Splat"></progress></div>
+    <div class="load" data-load="mesh" data-state="busy"><div class="loadhead"><span>Stadtmodell</span><span class="loadtext">wartet …</span></div><progress max="1" value="0" aria-label="Stadtmodell"></progress></div>
+  </div>
+  <p id="status"></p>
   <h2>Ansicht</h2>
   <div class="row"><button data-mode="0">Splat im Mesh</button><button data-mode="1">nur Mesh</button><button data-mode="2">nur Splat</button></div>
   <label><input type="checkbox" id="cut" checked> Mesh im Splat-Bereich ausschneiden</label>
@@ -22,15 +25,27 @@
   <label><input type="checkbox" id="parcels"> ALKIS-Flurstücke (G)</label>
   <div class="row"><span>Barrierenhöhe</span><input type="range" id="barrier" min="0.4" max="8" step="0.2" value="2.2"><span id="barrierOut">2.2 m</span></div>
   <div id="signsRow" hidden><label><input type="checkbox" id="signs"> Verkehrszeichen</label></div>
+  <div id="treesRow" hidden><label><input type="checkbox" id="trees"> Bäume</label>
+    <div class="row sub"><label><input type="checkbox" id="crown2021" checked> <span class="key y2021"></span>Kronen 2021</label><label><input type="checkbox" id="crown2025" checked> <span class="key y2025"></span>Kronen 2025</label></div></div>
+  <p class="muted">Boxen: <span class="key ok"></span>Flurstückszuordnung sicher, <span class="key warn"></span>unsicher (näher als 0,7 m an einer Grenze).</p>
   <h2>Kamera</h2>
   <div class="row"><button data-view="overview">Übersicht</button><button data-view="top">Draufsicht</button><button data-view="street">Straße</button></div>
   <h2>Steuerung</h2>
   <p class="muted">Maus: drehen, zoomen, verschieben. WASD laufen, Q/E runter/hoch, Shift schneller.<br>Quest 3: im Meta-Browser öffnen und unten auf <b>ENTER VR</b> tippen.</p>
   <h2>Koordinaten (Klick in die Szene)</h2>
+  <p class="muted">Klick auf ein Verkehrszeichen, einen Baum oder bei eingeblendeten Flurstücken auf eine Fläche zeigt die Fachdaten.</p>
   <pre id="coords">–</pre>
-  <p><a href="georef.html">Georeferenzierung bearbeiten</a></p>
-  <p class="muted">3D-Mesh 2024 © Stadt Wuppertal (CC BY 4.0), Flurstücke: ALKIS, Stadt Wuppertal (dl-zero-de/2.0), bezogen über cismet.</p>
+  <p><a href="graph.html">Wissensgraph</a> · <a href="story/">Story-Editor</a> · <a href="georef.html">Georeferenzierung bearbeiten</a></p>
+  <p class="muted">3D-Mesh 2024 © Stadt Wuppertal (CC BY 4.0), Flurstücke: ALKIS, Stadt Wuppertal (dl-zero-de/2.0), Baumdaten: Stadt Wuppertal, bezogen über cismet.</p>
 </div>
+<aside id="info" class="info" hidden aria-live="polite">
+  <button id="infoClose" aria-label="Schließen">×</button>
+  <h1 id="infoTitle"></h1>
+  <dl id="infoFacts"></dl>
+  <h2>Verknüpfte Daten</h2>
+  <p id="infoLinked"></p>
+  <p><a id="infoGraph" href="graph.html" target="_blank">Wissensgraph anzeigen</a></p>
+</aside>
 <script type="module" src="app/viewer.js"></script>
 </body>
 </html>

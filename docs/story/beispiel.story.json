@@ -1,0 +1,33 @@
+{
+  "format": "wupp-story",
+  "version": 1,
+  "slides": [
+    {
+      "id": "s-uebersicht",
+      "title": "Übersicht von Süden",
+      "note": "Beispiel: Startbild über der Kreuzung.",
+      "camera": { "lon": 7.13775, "lat": 51.25488, "height": 190, "heading": 18, "pitch": -33, "roll": 0, "fovY": 55 },
+      "target": null,
+      "transitionSeconds": 0,
+      "holdSeconds": 2
+    },
+    {
+      "id": "s-anflug",
+      "title": "Anflug",
+      "note": "Wird ohne Stopp durchflogen.",
+      "camera": { "lon": 7.13696, "lat": 51.25517, "height": 174, "heading": 58, "pitch": -25, "roll": 0, "fovY": 60 },
+      "target": null,
+      "transitionSeconds": 4,
+      "holdSeconds": 0
+    },
+    {
+      "id": "s-kreuzung",
+      "title": "Kreuzung",
+      "note": "Ende der Fahrt.",
+      "camera": { "lon": 7.1374, "lat": 51.25532, "height": 152, "heading": 62, "pitch": -12, "roll": 0, "fovY": 60 },
+      "target": { "lon": 7.13798, "lat": 51.25552, "height": 144 },
+      "transitionSeconds": 4,
+      "holdSeconds": 2
+    }
+  ]
+}

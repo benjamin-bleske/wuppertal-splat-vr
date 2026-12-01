@@ -3,10 +3,13 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { VectorTile } from '@mapbox/vector-tile';
 import Pbf from 'pbf';
+import proj4 from 'proj4';
 
 const DATA = new URL('../docs/data/', import.meta.url);
 const TILES = 'https://tiles.cismet.de/alkis/{z}/{x}/{y}.pbf';
 const Z = 17, RADIUS = 160; // Meter um den Ankerpunkt
+// Die Vektorkacheln enthalten für Flurstücke keinen Objektidentifikator; er kommt aus dem amtlichen NRW-Dienst.
+const WFS = 'https://www.wfs.nrw.de/geobasis/wfs_nw_alkis_vereinfacht';
 
 const cfg = JSON.parse(await readFile(new URL('scene.json', DATA)));
 const m = cfg.ecef_from_enu_column_major;
@@ -112,8 +115,35 @@ const near = ([e, nn]) => Math.hypot(e - Ae, nn - An) <= RADIUS;
 const list = [...parcels.entries()]
   .filter(([, p]) => p.rings.some((r) => r.some(near)))
   .map(([fid, p]) => ({ ...p, label: labels.get(fid) || null }));
+// ALKIS-Objektidentifikator je Flurstückskennzeichen
+async function objectIds() {
+  const [e, n_] = proj4('+proj=utm +zone=32 +ellps=GRS80 +units=m +no_defs', [lon0, lat0]);
+  const reach = RADIUS + 250;
+  const bbox = [e - reach, n_ - reach, e + reach, n_ + reach].map(Math.round).join();
+  const url = `${WFS}?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&TYPENAMES=ave:Flurstueck&COUNT=5000&BBOX=${bbox},urn:ogc:def:crs:EPSG::25832`;
+  const res = await fetch(url);
+  const xml = await res.text();
+  if (!res.ok || xml.includes('ExceptionReport')) throw new Error(`NRW-WFS: HTTP ${res.status} ${xml.slice(0, 300)}`);
+  const matched = Number(xml.match(/numberMatched="(\d+)"/)?.[1]);
+  const returned = Number(xml.match(/numberReturned="(\d+)"/)?.[1]);
+  if (matched > returned) throw new Error(`NRW-WFS lieferte nur ${returned} von ${matched} Flurstücken`);
+  const ids = new Map();
+  for (const [block] of xml.matchAll(/<(?:\w+:)?Flurstueck[\s>].*?<\/(?:\w+:)?Flurstueck>/gs)) {
+    const field = (name) => block.match(new RegExp(`<(?:\\w+:)?${name}>([^<]+)<`))?.[1];
+    ids.set(field('flstkennz'), { oid: field('idflurst'), stand: field('aktualit')?.replace('Z', '') });
+  }
+  return ids;
+}
+const ids = await objectIds();
+for (const parcel of list) {
+  const hit = ids.get(parcel.id);
+  parcel.oid = hit?.oid || null;
+  parcel.oid_stand = hit?.stand || null;
+}
+console.log(`${list.filter((p) => p.oid).length} von ${list.length} Flurstücken mit Objektidentifikator`);
+
 const out = {
-  source: TILES, license: 'Datenlizenz Deutschland – Zero 2.0, Stadt Wuppertal (ALKIS)',
+  source: TILES, oid_source: WFS, license: 'Datenlizenz Deutschland – Zero 2.0, Stadt Wuppertal (ALKIS)',
   fetched: new Date().toISOString().slice(0, 10),
   coordinates: 'ENU des Mesh-Tilesets in Metern: [Ost, Nord]',
   edges: [...edges.values()].filter((s) => near([s[0], s[1]]) || near([s[2], s[3]])),

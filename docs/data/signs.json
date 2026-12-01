@@ -1,0 +1,660 @@
+{
+ "method": "Sichtung gerenderter Splat-Ansichten und Originalfotos (SfM per ICP auf den Splat registriert); Boxen aus Splat-Ebenenfit, bei unscharfen Stellen aus Fototriangulation; Flurstück per Punkt-in-Polygon am Mastfußpunkt (ALKIS)",
+ "created": "2026-12-01",
+ "signs": [
+  {
+   "id": "VZ-01",
+   "type": "Eingeschränktes Haltverbot",
+   "stvo": "286",
+   "zusatz": "Mo-Fr 8-18 h, Sa 8-14 h; auf dem Seitenstreifen (teils überklebt); Pfeil",
+   "direction": "Nordost",
+   "bearing_deg": 40,
+   "distance_m": 13.6,
+   "center": [
+    -7.615,
+    -1.968,
+    15.286
+   ],
+   "size": [
+    0.4,
+    0.756,
+    0.098
+   ],
+   "yaw_deg": 48.7,
+   "alkis_id": "05313535200101______",
+   "alkis_oid": "DENW29AL1000GUsm",
+   "flurstueck": "3135-352-101",
+   "adresse": "Friedrich-Ebert-Straße",
+   "foot_enu": [
+    -1767.44,
+    1612.11,
+    -65.71
+   ],
+   "grenzabstand_m": 2.58,
+   "nachbarflurstuecke": [],
+   "mast": "p4",
+   "fusspunkt_methode": "Fußpunkt trianguliert (2 Fotos)",
+   "fuss_unsicherheit_m": 0.15,
+   "confidence": 0.97,
+   "hinweis": "von der Mitte aus fast nur von der Kante bzw. schräg zu sehen",
+   "box_quelle": "Splat-Ebenenfit in markiertem Bildausschnitt"
+  },
+  {
+   "id": "VZ-02",
+   "type": "Parken mit Parkschein",
+   "stvo": "314",
+   "zusatz": "mit Parkschein; Pfeil",
+   "direction": "Ost",
+   "bearing_deg": 77,
+   "distance_m": 13.3,
+   "center": [
+    -0.796,
+    -2.045,
+    15.081
+   ],
+   "size": [
+    0.463,
+    0.633,
+    0.112
+   ],
+   "yaw_deg": -45.0,
+   "alkis_id": "05313535200101______",
+   "alkis_oid": "DENW29AL1000GUsm",
+   "flurstueck": "3135-352-101",
+   "adresse": "Friedrich-Ebert-Straße",
+   "foot_enu": [
+    -1763.22,
+    1604.58,
+    -65.72
+   ],
+   "grenzabstand_m": 2.51,
+   "nachbarflurstuecke": [],
+   "mast": "p3",
+   "fusspunkt_methode": "Fußpunkt trianguliert (3 Fotos)",
+   "fuss_unsicherheit_m": 0.2,
+   "confidence": 0.96,
+   "hinweis": "von der Mitte aus nur schräg von hinten zu sehen",
+   "box_quelle": "Splat-Ebenenfit in markiertem Bildausschnitt"
+  },
+  {
+   "id": "VZ-03",
+   "type": "Straßenname Friedrich-Ebert-Str.",
+   "stvo": "437",
+   "zusatz": null,
+   "direction": "Ost",
+   "bearing_deg": 84,
+   "distance_m": 6.8,
+   "center": [
+    -1.579,
+    -1.924,
+    10.563
+   ],
+   "size": [
+    0.822,
+    0.251,
+    0.1
+   ],
+   "yaw_deg": -90.4,
+   "alkis_id": "05313535200101______",
+   "alkis_oid": "DENW29AL1000GUsm",
+   "flurstueck": "3135-352-101",
+   "adresse": "Friedrich-Ebert-Straße",
+   "foot_enu": [
+    -1769.36,
+    1602.31,
+    -65.68
+   ],
+   "grenzabstand_m": 3.55,
+   "nachbarflurstuecke": [],
+   "mast": "p2",
+   "fusspunkt_methode": "Fußpunkt trianguliert (3 Fotos), Mast schief",
+   "fuss_unsicherheit_m": 0.15,
+   "confidence": 0.92,
+   "hinweis": null,
+   "box_quelle": "Fototriangulation (Splat dort unscharf), am Splat und an Fotos geprüft"
+  },
+  {
+   "id": "VZ-04",
+   "type": "Verbot der Einfahrt",
+   "stvo": "267",
+   "zusatz": null,
+   "direction": "Ost",
+   "bearing_deg": 84,
+   "distance_m": 6.8,
+   "center": [
+    -1.616,
+    -1.645,
+    10.042
+   ],
+   "size": [
+    0.445,
+    0.463,
+    0.097
+   ],
+   "yaw_deg": -154.3,
+   "alkis_id": "05313535200101______",
+   "alkis_oid": "DENW29AL1000GUsm",
+   "flurstueck": "3135-352-101",
+   "adresse": "Friedrich-Ebert-Straße",
+   "foot_enu": [
+    -1769.36,
+    1602.31,
+    -65.68
+   ],
+   "grenzabstand_m": 3.55,
+   "nachbarflurstuecke": [],
+   "mast": "p2",
+   "fusspunkt_methode": "Fußpunkt trianguliert (3 Fotos), Mast schief",
+   "fuss_unsicherheit_m": 0.15,
+   "confidence": 0.99,
+   "hinweis": null,
+   "box_quelle": "Splat-Ebenenfit in markiertem Bildausschnitt"
+  },
+  {
+   "id": "VZ-05",
+   "type": "Verbot der Einfahrt",
+   "stvo": "267",
+   "zusatz": null,
+   "direction": "Südost",
+   "bearing_deg": 114,
+   "distance_m": 7.0,
+   "center": [
+    0.535,
+    -1.763,
+    8.223
+   ],
+   "size": [
+    0.46,
+    0.465,
+    0.129
+   ],
+   "yaw_deg": -95.1,
+   "alkis_id": "05313535200101______",
+   "alkis_oid": "DENW29AL1000GUsm",
+   "flurstueck": "3135-352-101",
+   "adresse": "Friedrich-Ebert-Straße",
+   "foot_enu": [
+    -1769.78,
+    1598.8,
+    -65.84
+   ],
+   "grenzabstand_m": 0.68,
+   "nachbarflurstuecke": [
+    {
+     "alkis_id": "05313534200094______",
+     "alkis_oid": "DENW29AL1000GEFN",
+     "abstand_m": 0.68
+    }
+   ],
+   "mast": "p1",
+   "fusspunkt_methode": "Fußpunkt trianguliert (3 Fotos)",
+   "fuss_unsicherheit_m": 0.1,
+   "confidence": 0.99,
+   "hinweis": null,
+   "box_quelle": "Splat-Ebenenfit in markiertem Bildausschnitt"
+  },
+  {
+   "id": "VZ-06",
+   "type": "Parken mit Parkschein",
+   "stvo": "314",
+   "zusatz": "mit Parkschein; Pfeil",
+   "direction": "Südost",
+   "bearing_deg": 114,
+   "distance_m": 7.0,
+   "center": [
+    0.586,
+    -1.565,
+    8.196
+   ],
+   "size": [
+    0.471,
+    0.649,
+    0.108
+   ],
+   "yaw_deg": 97.6,
+   "alkis_id": "05313535200101______",
+   "alkis_oid": "DENW29AL1000GUsm",
+   "flurstueck": "3135-352-101",
+   "adresse": "Friedrich-Ebert-Straße",
+   "foot_enu": [
+    -1769.78,
+    1598.8,
+    -65.84
+   ],
+   "grenzabstand_m": 0.68,
+   "nachbarflurstuecke": [
+    {
+     "alkis_id": "05313534200094______",
+     "alkis_oid": "DENW29AL1000GEFN",
+     "abstand_m": 0.68
+    }
+   ],
+   "mast": "p1",
+   "fusspunkt_methode": "Fußpunkt trianguliert (3 Fotos)",
+   "fuss_unsicherheit_m": 0.1,
+   "confidence": 0.93,
+   "hinweis": "Rückseite des Mastes von VZ-05: von der Mitte aus ist nur die Rückseite zu sehen",
+   "box_quelle": "Splat-Ebenenfit in markiertem Bildausschnitt"
+  },
+  {
+   "id": "VZ-07",
+   "type": "Absolutes Haltverbot",
+   "stvo": "283",
+   "zusatz": "Parkscheinautomat mit Pfeil und Entfernungsangabe (Zahl unsicher); Pfeile im Zeichen",
+   "direction": "Süd",
+   "bearing_deg": 160,
+   "distance_m": 19.4,
+   "center": [
+    11.307,
+    -1.814,
+    2.126
+   ],
+   "size": [
+    0.504,
+    0.617,
+    0.1
+   ],
+   "yaw_deg": 42.8,
+   "alkis_id": "05313534200020______",
+   "alkis_oid": "DENW29AL1000GK0a",
+   "flurstueck": "3135-342-20",
+   "adresse": "Obergrünewalder Straße 20",
+   "foot_enu": [
+    -1769.52,
+    1583.36,
+    -65.87
+   ],
+   "grenzabstand_m": 0.49,
+   "nachbarflurstuecke": [
+    {
+     "alkis_id": "05313534200094______",
+     "alkis_oid": "DENW29AL1000GEFN",
+     "abstand_m": 0.49
+    }
+   ],
+   "mast": "p9",
+   "fusspunkt_methode": "Fuß hinter Mülltonnen: Mastachse aus 3 Fotos nach unten verlängert (senkrecht angenommen)",
+   "fuss_unsicherheit_m": 0.3,
+   "confidence": 0.88,
+   "hinweis": "im Splat unscharf, auf Fotos eindeutig",
+   "box_quelle": "Fototriangulation (Splat dort unscharf), am Splat und an Fotos geprüft"
+  },
+  {
+   "id": "VZ-08",
+   "type": "Verbot der Einfahrt",
+   "stvo": "267",
+   "zusatz": null,
+   "direction": "Süd",
+   "bearing_deg": 180,
+   "distance_m": 6.7,
+   "center": [
+    0.481,
+    -1.877,
+    2.265
+   ],
+   "size": [
+    0.485,
+    0.452,
+    0.125
+   ],
+   "yaw_deg": -94.2,
+   "alkis_id": "05313535200101______",
+   "alkis_oid": "DENW29AL1000GUsm",
+   "flurstueck": "3135-352-101",
+   "adresse": "Friedrich-Ebert-Straße",
+   "foot_enu": [
+    -1776.18,
+    1594.97,
+    -65.73
+   ],
+   "grenzabstand_m": 0.41,
+   "nachbarflurstuecke": [
+    {
+     "alkis_id": "05313534200094______",
+     "alkis_oid": "DENW29AL1000GEFN",
+     "abstand_m": 0.41
+    },
+    {
+     "alkis_id": "05313534200021______",
+     "alkis_oid": "DENW29AL1000Fani",
+     "abstand_m": 0.47
+    }
+   ],
+   "mast": "p10",
+   "fusspunkt_methode": "Fußpunkt trianguliert (3 Fotos)",
+   "fuss_unsicherheit_m": 0.15,
+   "confidence": 0.99,
+   "hinweis": null,
+   "box_quelle": "Splat-Ebenenfit in markiertem Bildausschnitt"
+  },
+  {
+   "id": "VZ-09",
+   "type": "Einbahnstraße (Pfeil rechts)",
+   "stvo": "220-20",
+   "zusatz": null,
+   "direction": "Süd",
+   "bearing_deg": 180,
+   "distance_m": 6.7,
+   "center": [
+    0.503,
+    -1.512,
+    2.264
+   ],
+   "size": [
+    0.641,
+    0.269,
+    0.12
+   ],
+   "yaw_deg": -87.4,
+   "alkis_id": "05313535200101______",
+   "alkis_oid": "DENW29AL1000GUsm",
+   "flurstueck": "3135-352-101",
+   "adresse": "Friedrich-Ebert-Straße",
+   "foot_enu": [
+    -1776.18,
+    1594.97,
+    -65.73
+   ],
+   "grenzabstand_m": 0.41,
+   "nachbarflurstuecke": [
+    {
+     "alkis_id": "05313534200094______",
+     "alkis_oid": "DENW29AL1000GEFN",
+     "abstand_m": 0.41
+    },
+    {
+     "alkis_id": "05313534200021______",
+     "alkis_oid": "DENW29AL1000Fani",
+     "abstand_m": 0.47
+    }
+   ],
+   "mast": "p10",
+   "fusspunkt_methode": "Fußpunkt trianguliert (3 Fotos)",
+   "fuss_unsicherheit_m": 0.15,
+   "confidence": 0.99,
+   "hinweis": null,
+   "box_quelle": "Splat-Ebenenfit in markiertem Bildausschnitt"
+  },
+  {
+   "id": "VZ-10",
+   "type": "Parken mit Parkschein",
+   "stvo": "314",
+   "zusatz": "mit Parkschein; Parkscheinautomat (Pfeil)",
+   "direction": "Südwest",
+   "bearing_deg": 231,
+   "distance_m": 21.1,
+   "center": [
+    -1.547,
+    -2.174,
+    -11.644
+   ],
+   "size": [
+    0.481,
+    0.899,
+    0.1
+   ],
+   "yaw_deg": -51.5,
+   "alkis_id": "05313535200101______",
+   "alkis_oid": "DENW29AL1000GUsm",
+   "flurstueck": "3135-352-101",
+   "adresse": "Friedrich-Ebert-Straße",
+   "foot_enu": [
+    -1792.52,
+    1588.27,
+    -65.8
+   ],
+   "grenzabstand_m": 2.54,
+   "nachbarflurstuecke": [],
+   "mast": "p7",
+   "fusspunkt_methode": "Fußpunkt verdeckt: Lot unter der Schildmitte",
+   "fuss_unsicherheit_m": 0.4,
+   "confidence": 0.85,
+   "hinweis": "im Splat unscharf, auf Fotos eindeutig",
+   "box_quelle": "Fototriangulation (Splat dort unscharf), am Splat und an Fotos geprüft"
+  },
+  {
+   "id": "VZ-11",
+   "type": "Parken mit Parkschein",
+   "stvo": "314",
+   "zusatz": "mit Parkschein; Pfeil",
+   "direction": "West",
+   "bearing_deg": 254,
+   "distance_m": 21.1,
+   "center": [
+    -8.349,
+    -2.07,
+    -10.987
+   ],
+   "size": [
+    0.486,
+    0.607,
+    0.1
+   ],
+   "yaw_deg": 46.2,
+   "alkis_id": "05313535200101______",
+   "alkis_oid": "DENW29AL1000GUsm",
+   "flurstueck": "3135-352-101",
+   "adresse": "Friedrich-Ebert-Straße",
+   "foot_enu": [
+    -1796.46,
+    1595.83,
+    -65.7
+   ],
+   "grenzabstand_m": 2.64,
+   "nachbarflurstuecke": [],
+   "mast": "p8",
+   "fusspunkt_methode": "Fußpunkt trianguliert (3 Fotos), Mast schief",
+   "fuss_unsicherheit_m": 0.15,
+   "confidence": 0.92,
+   "hinweis": "im Splat leicht unscharf",
+   "box_quelle": "Fototriangulation (Splat dort unscharf), am Splat und an Fotos geprüft"
+  },
+  {
+   "id": "VZ-12",
+   "type": "Straßenname Fr.-Ebert-Str.",
+   "stvo": "437",
+   "zusatz": null,
+   "direction": "West",
+   "bearing_deg": 278,
+   "distance_m": 6.4,
+   "center": [
+    -7.188,
+    -2.296,
+    0.759
+   ],
+   "size": [
+    0.614,
+    0.195,
+    0.1
+   ],
+   "yaw_deg": 86.8,
+   "alkis_id": "05313535200101______",
+   "alkis_oid": "DENW29AL1000GUsm",
+   "flurstueck": "3135-352-101",
+   "adresse": "Friedrich-Ebert-Straße",
+   "foot_enu": [
+    -1782.45,
+    1602.53,
+    -65.68
+   ],
+   "grenzabstand_m": 3.62,
+   "nachbarflurstuecke": [],
+   "mast": "p6",
+   "fusspunkt_methode": "Fußpunkt trianguliert (2 Fotos)",
+   "fuss_unsicherheit_m": 0.15,
+   "confidence": 0.97,
+   "hinweis": null,
+   "box_quelle": "Fototriangulation (Splat dort unscharf), am Splat und an Fotos geprüft"
+  },
+  {
+   "id": "VZ-13",
+   "type": "Straßenname Obergrünewalder Str.",
+   "stvo": "437",
+   "zusatz": null,
+   "direction": "West",
+   "bearing_deg": 278,
+   "distance_m": 6.4,
+   "center": [
+    -7.623,
+    -2.072,
+    1.226
+   ],
+   "size": [
+    0.83,
+    0.206,
+    0.1
+   ],
+   "yaw_deg": 15.5,
+   "alkis_id": "05313535200101______",
+   "alkis_oid": "DENW29AL1000GUsm",
+   "flurstueck": "3135-352-101",
+   "adresse": "Friedrich-Ebert-Straße",
+   "foot_enu": [
+    -1782.45,
+    1602.53,
+    -65.68
+   ],
+   "grenzabstand_m": 3.62,
+   "nachbarflurstuecke": [],
+   "mast": "p6",
+   "fusspunkt_methode": "Fußpunkt trianguliert (2 Fotos)",
+   "fuss_unsicherheit_m": 0.15,
+   "confidence": 0.97,
+   "hinweis": null,
+   "box_quelle": "Fototriangulation (Splat dort unscharf), am Splat und an Fotos geprüft"
+  },
+  {
+   "id": "VZ-14",
+   "type": "Einbahnstraße (Pfeil links)",
+   "stvo": "220-10",
+   "zusatz": null,
+   "direction": "West",
+   "bearing_deg": 278,
+   "distance_m": 6.4,
+   "center": [
+    -7.177,
+    -1.79,
+    1.114
+   ],
+   "size": [
+    0.624,
+    0.259,
+    0.1
+   ],
+   "yaw_deg": 65.0,
+   "alkis_id": "05313535200101______",
+   "alkis_oid": "DENW29AL1000GUsm",
+   "flurstueck": "3135-352-101",
+   "adresse": "Friedrich-Ebert-Straße",
+   "foot_enu": [
+    -1782.45,
+    1602.53,
+    -65.68
+   ],
+   "grenzabstand_m": 3.62,
+   "nachbarflurstuecke": [],
+   "mast": "p6",
+   "fusspunkt_methode": "Fußpunkt trianguliert (2 Fotos)",
+   "fuss_unsicherheit_m": 0.15,
+   "confidence": 0.99,
+   "hinweis": null,
+   "box_quelle": "Splat-Ebenenfit in markiertem Bildausschnitt"
+  },
+  {
+   "id": "VZ-15",
+   "type": "Verbot der Einfahrt",
+   "stvo": "267",
+   "zusatz": "zwei überklebte Zusatzschilder, Inhalt unlesbar",
+   "direction": "Nord",
+   "bearing_deg": 354,
+   "distance_m": 9.0,
+   "center": [
+    -10.411,
+    -1.658,
+    8.092
+   ],
+   "size": [
+    0.472,
+    0.876,
+    0.14
+   ],
+   "yaw_deg": 90.8,
+   "alkis_id": "05313535200074______",
+   "alkis_oid": "DENW29AL1000GUOx",
+   "flurstueck": "3135-352-74",
+   "adresse": "Obergrünewalder Straße",
+   "foot_enu": [
+    -1777.02,
+    1610.59,
+    -65.72
+   ],
+   "grenzabstand_m": 0.66,
+   "nachbarflurstuecke": [
+    {
+     "alkis_id": "05313535200024______",
+     "alkis_oid": "DENW29AL1000GLon",
+     "abstand_m": 0.66
+    },
+    {
+     "alkis_id": "05313535200101______",
+     "alkis_oid": "DENW29AL1000GUsm",
+     "abstand_m": 0.77
+    }
+   ],
+   "mast": "p5",
+   "fusspunkt_methode": "Fußpunkt trianguliert (2 Fotos)",
+   "fuss_unsicherheit_m": 0.1,
+   "confidence": 0.98,
+   "hinweis": null,
+   "box_quelle": "Splat-Ebenenfit in markiertem Bildausschnitt"
+  },
+  {
+   "id": "VZ-16",
+   "type": "Absolutes Haltverbot",
+   "stvo": "283",
+   "zusatz": "stark überklebt",
+   "direction": "Nord",
+   "bearing_deg": 354,
+   "distance_m": 9.0,
+   "center": [
+    -10.464,
+    -1.052,
+    8.064
+   ],
+   "size": [
+    0.35,
+    0.326,
+    0.08
+   ],
+   "yaw_deg": 155.8,
+   "alkis_id": "05313535200074______",
+   "alkis_oid": "DENW29AL1000GUOx",
+   "flurstueck": "3135-352-74",
+   "adresse": "Obergrünewalder Straße",
+   "foot_enu": [
+    -1777.02,
+    1610.59,
+    -65.72
+   ],
+   "grenzabstand_m": 0.66,
+   "nachbarflurstuecke": [
+    {
+     "alkis_id": "05313535200024______",
+     "alkis_oid": "DENW29AL1000GLon",
+     "abstand_m": 0.66
+    },
+    {
+     "alkis_id": "05313535200101______",
+     "alkis_oid": "DENW29AL1000GUsm",
+     "abstand_m": 0.77
+    }
+   ],
+   "mast": "p5",
+   "fusspunkt_methode": "Fußpunkt trianguliert (2 Fotos)",
+   "fuss_unsicherheit_m": 0.1,
+   "confidence": 0.95,
+   "hinweis": null,
+   "box_quelle": "Splat-Ebenenfit in markiertem Bildausschnitt"
+  }
+ ]
+}

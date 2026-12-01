@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Story-Editor Wuppertal</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cesium@1.147.0/Build/Cesium/Widgets/widgets.css" integrity="sha384-ghEeMdcWWzRv/BPeUcX835vcKDGrxvROXisl/Btpv3GeekBUXTSPVcFJpI1Tcrgp" crossorigin="anonymous">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Story-Editor</h1>
+  <button id="add" title="Neue Folie aus der aktuellen Ansicht (N)" disabled>+ Folie aus Ansicht</button>
+  <span class="spacer"></span>
+  <label><input type="checkbox" id="showMesh" checked> Mesh</label>
+  <label><input type="checkbox" id="showSplat" checked> Splat</label>
+  <label><input type="checkbox" id="cutMesh" checked> Mesh im Splat ausblenden</label>
+  <label><input type="checkbox" id="showFootprint" checked> Grundfläche</label>
+  <label>Bildformat
+    <select id="aspect">
+      <option value="16:9">16:9</option>
+      <option value="4:3">4:3</option>
+      <option value="1:1">1:1</option>
+      <option value="9:16">9:16</option>
+      <option value="">frei</option>
+    </select>
+  </label>
+  <span class="spacer"></span>
+  <button id="import">Import</button>
+  <button id="export">Export JSON</button>
+  <button id="copy">Kopieren</button>
+  <input type="file" id="file" accept=".json,application/json" hidden>
+</header>
+
+<aside id="strip">
+  <ol id="slides"></ol>
+  <p id="empty">Noch keine Folien. Ansicht einstellen und <b>+ Folie aus Ansicht</b> drücken.</p>
+  <button id="thumbs">Vorschaubilder neu erzeugen</button>
+</aside>
+
+<main>
+  <div id="stage"><div id="frame"><div id="cesium"></div></div></div>
+  <div id="status" role="status"></div>
+  <div id="playbar">
+    <button id="play" disabled>▶ Abspielen</button>
+    <button id="playFrom" disabled>ab Folie</button>
+    <button id="stop" disabled>■</button>
+    <input type="range" id="time" min="0" max="0" step="any" value="0" disabled aria-label="Zeit">
+    <output id="clock">0,0 / 0,0 s</output>
+  </div>
+  <p id="help">Ziehen: umsehen · Rechts ziehen oder Umschalt+Ziehen: um Punkt kreisen · Mittlere Taste: verschieben · Rad: heran/weg · WASD laufen, Q/E tief/hoch, Umschalt schnell · Pfeile drehen · Z/C rollen, X gerade</p>
+</main>
+
+<aside id="inspector">
+  <fieldset id="slideFields" disabled>
+    <legend>Folie</legend>
+    <label class="wide">Titel <input id="title" type="text"></label>
+    <label class="wide">Notiz <textarea id="note" rows="3"></textarea></label>
+    <div class="row">
+      <button id="goto">Ansicht anfahren</button>
+      <button id="overwrite">Mit Ansicht überschreiben</button>
+    </div>
+    <div class="row">
+      <button id="up" title="Folie nach vorn">↑</button>
+      <button id="down" title="Folie nach hinten">↓</button>
+      <button id="duplicate">Duplizieren</button>
+      <button id="delete" class="danger">Löschen</button>
+    </div>
+    <label>Übergang davor (s) <input id="transitionSeconds" type="number" min="0" max="3600" step="0.5"></label>
+    <label>Haltezeit (s) <input id="holdSeconds" type="number" min="0" max="3600" step="0.5"></label>
+    <p class="hint">Haltezeit 0: Die Kamera fliegt ohne Stopp durch diese Folie.</p>
+  </fieldset>
+  <fieldset id="dataFields" disabled>
+    <legend>Einblendungen der Folie</legend>
+    <label class="check"><input type="checkbox" data-layer="parcels"> Flurstücksgrenzen (blaue Barrieren)</label>
+    <label class="check"><input type="checkbox" data-layer="signs"> Verkehrszeichen mit Boxen</label>
+    <label class="check"><input type="checkbox" data-layer="trees"> Bäume mit Boxen und Kronen</label>
+    <label class="wide">Fachdatenfenster <select id="dataInfo"><option value="">keines</option></select></label>
+    <p class="hint">Ebenen fahren beim Flug zu dieser Folie ein oder aus. Das Fenster erscheint nach der Ankunft: Haltezeit mindestens 3 s. Der Editor zeigt die Einblendungen nicht, dafür die Vorschau.</p>
+    <button id="preview">Vorschau mit Fachdaten ↗</button>
+  </fieldset>
+  <fieldset id="cameraFields" disabled>
+    <legend>Kamera der Folie</legend>
+    <label>Länge (°) <input data-cam="lon" type="number" step="0.00001"></label>
+    <label>Breite (°) <input data-cam="lat" type="number" step="0.00001"></label>
+    <label>Ellipsoidhöhe (m) <input data-cam="height" type="number" step="0.5"></label>
+    <label>Heading (°) <input data-cam="heading" type="number" step="1"></label>
+    <label>Pitch (°) <input data-cam="pitch" type="number" min="-90" max="90" step="1"></label>
+    <label>Roll (°) <input data-cam="roll" type="number" step="1"></label>
+    <label>FOV vertikal (°) <input data-cam="fovY" type="number" min="1" max="170" step="1"></label>
+  </fieldset>
+  <fieldset id="targetFields" disabled>
+    <legend>Zielpunkt (optional)</legend>
+    <output id="targetText">keiner</output>
+    <div class="row">
+      <button id="pickTarget">Im Bild anklicken</button>
+      <button id="aim">Kamera darauf richten</button>
+      <button id="clearTarget">Entfernen</button>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>Aktuelle Ansicht</legend>
+    <output id="live"></output>
+    <label>FOV vertikal (°) <input id="liveFov" type="range" min="15" max="100" step="1" value="60"></label>
+  </fieldset>
+</aside>
+
+<script>window.CESIUM_BASE_URL = 'https://cdn.jsdelivr.net/npm/cesium@1.147.0/Build/Cesium/';</script>
+<script src="https://cdn.jsdelivr.net/npm/cesium@1.147.0/Build/Cesium/Cesium.js" integrity="sha384-MsL9BLNAnIOaKqfaH6xNODs0FmBa4Ol8wwzL5MJ+w3w+63xjOHH0MD8x1uZoKlZg" crossorigin="anonymous"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

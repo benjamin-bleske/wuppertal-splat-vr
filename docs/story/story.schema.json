@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "wupp-story, Version 1",
+  "description": "Kameraeinstellungen für eine Kamerafahrt. Winkel in Grad, Höhen als Ellipsoidhöhe (WGS84) in Metern.",
+  "type": "object",
+  "required": ["format", "version", "slides"],
+  "properties": {
+    "format": { "const": "wupp-story" },
+    "version": { "const": 1 },
+    "slides": {
+      "type": "array",
+      "description": "Reihenfolge = Abspielreihenfolge. Die id muss eindeutig sein (nicht per Schema prüfbar).",
+      "items": { "$ref": "#/$defs/slide" }
+    }
+  },
+  "$defs": {
+    "slide": {
+      "type": "object",
+      "required": ["id", "title", "note", "camera", "target", "transitionSeconds", "holdSeconds"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "title": { "type": "string" },
+        "note": { "type": "string" },
+        "camera": { "$ref": "#/$defs/camera" },
+        "target": {
+          "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/point" }],
+          "description": "Optionaler Zielpunkt im Raum (zur Information, steuert die Interpolation nicht)."
+        },
+        "transitionSeconds": {
+          "type": "number", "minimum": 0, "maximum": 3600,
+          "description": "Dauer des Übergangs von der vorigen zu dieser Folie. Bei der ersten Folie ohne Wirkung, 0 = Schnitt."
+        },
+        "holdSeconds": {
+          "type": "number", "minimum": 0, "maximum": 3600,
+          "description": "Standzeit auf dieser Folie. 0 = ohne Stopp durchfliegen."
+        },
+        "data": {
+          "type": "object",
+          "description": "Optional: Einblendungen dieser Folie. Fehlende Angaben bedeuten aus.",
+          "properties": {
+            "parcels": { "type": "boolean", "description": "ALKIS-Flurstücksgrenzen als Barrieren." },
+            "signs": { "type": "boolean", "description": "Verkehrszeichen mit Boxen." },
+            "trees": { "type": "boolean", "description": "Bäume mit Boxen und Kronenumringen." },
+            "info": { "type": ["string", "null"], "description": "Fachdatenfenster: Verkehrszeichen-ID, Baum-ID oder Flurstücks-OID." }
+          }
+        }
+      }
+    },
+    "point": {
+      "type": "object",
+      "required": ["lon", "lat", "height"],
+      "properties": {
+        "lon": { "type": "number", "minimum": -180, "maximum": 180 },
+        "lat": { "type": "number", "minimum": -90, "maximum": 90 },
+        "height": { "type": "number", "minimum": -12000, "maximum": 10000000 }
+      }
+    },
+    "camera": {
+      "type": "object",
+      "required": ["lon", "lat", "height", "heading", "pitch", "roll", "fovY"],
+      "properties": {
+        "lon": { "type": "number", "minimum": -180, "maximum": 180 },
+        "lat": { "type": "number", "minimum": -90, "maximum": 90 },
+        "height": { "type": "number", "minimum": -12000, "maximum": 10000000 },
+        "heading": { "type": "number", "minimum": -360, "maximum": 360, "description": "Von Nord im Uhrzeigersinn." },
+        "pitch": { "type": "number", "minimum": -90, "maximum": 90, "description": "Negativ = nach unten." },
+        "roll": { "type": "number", "minimum": -360, "maximum": 360, "description": "Positiv = Kamera dreht im Uhrzeigersinn um die Blickachse." },
+        "fovY": { "type": "number", "minimum": 1, "maximum": 170, "description": "Vertikaler Öffnungswinkel." }
+      }
+    }
+  }
+}

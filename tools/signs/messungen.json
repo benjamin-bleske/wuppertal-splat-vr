@@ -1,0 +1,453 @@
+{
+ "coordinates": "Splat (y nach unten)",
+ "signs": [
+  {
+   "key": "A",
+   "type": "Verbot der Einfahrt",
+   "stvo": "267",
+   "zusatz": null,
+   "mast": "p1",
+   "confidence": 0.99,
+   "hinweis": null,
+   "center": [
+    0.535,
+    -1.763,
+    8.223
+   ],
+   "size": [
+    0.46,
+    0.465,
+    0.129
+   ],
+   "yaw_deg": -95.1,
+   "box_quelle": "Splat-Ebenenfit in markiertem Bildausschnitt",
+   "foot_splat": [
+    0.54,
+    0.36,
+    8.19
+   ],
+   "fusspunkt_methode": "Fußpunkt trianguliert (3 Fotos)",
+   "fuss_unsicherheit_m": 0.1
+  },
+  {
+   "key": "B",
+   "type": "Parken mit Parkschein",
+   "stvo": "314",
+   "zusatz": "mit Parkschein; Pfeil",
+   "mast": "p1",
+   "confidence": 0.93,
+   "hinweis": "Rückseite des Mastes von VZ A: von der Mitte aus ist nur die Rückseite zu sehen",
+   "center": [
+    0.586,
+    -1.565,
+    8.196
+   ],
+   "size": [
+    0.471,
+    0.649,
+    0.108
+   ],
+   "yaw_deg": 97.6,
+   "box_quelle": "Splat-Ebenenfit in markiertem Bildausschnitt",
+   "foot_splat": [
+    0.54,
+    0.36,
+    8.19
+   ],
+   "fusspunkt_methode": "Fußpunkt trianguliert (3 Fotos)",
+   "fuss_unsicherheit_m": 0.1
+  },
+  {
+   "key": "C",
+   "type": "Verbot der Einfahrt",
+   "stvo": "267",
+   "zusatz": null,
+   "mast": "p2",
+   "confidence": 0.99,
+   "hinweis": null,
+   "center": [
+    -1.616,
+    -1.645,
+    10.042
+   ],
+   "size": [
+    0.445,
+    0.463,
+    0.097
+   ],
+   "yaw_deg": -154.3,
+   "box_quelle": "Splat-Ebenenfit in markiertem Bildausschnitt",
+   "foot_splat": [
+    -1.69,
+    0.26,
+    9.91
+   ],
+   "fusspunkt_methode": "Fußpunkt trianguliert (3 Fotos), Mast schief",
+   "fuss_unsicherheit_m": 0.15
+  },
+  {
+   "key": "D",
+   "type": "Straßenname Friedrich-Ebert-Str.",
+   "stvo": "437",
+   "zusatz": null,
+   "mast": "p2",
+   "confidence": 0.92,
+   "hinweis": null,
+   "center": [
+    -1.579,
+    -1.924,
+    10.563
+   ],
+   "size": [
+    0.822,
+    0.251,
+    0.1
+   ],
+   "yaw_deg": -90.4,
+   "box_quelle": "Fototriangulation (Splat dort unscharf), am Splat und an Fotos geprüft",
+   "foot_splat": [
+    -1.69,
+    0.26,
+    9.91
+   ],
+   "fusspunkt_methode": "Fußpunkt trianguliert (3 Fotos), Mast schief",
+   "fuss_unsicherheit_m": 0.15
+  },
+  {
+   "key": "E",
+   "type": "Parken mit Parkschein",
+   "stvo": "314",
+   "zusatz": "mit Parkschein; Pfeil",
+   "mast": "p3",
+   "confidence": 0.96,
+   "hinweis": "von der Mitte aus nur schräg von hinten zu sehen",
+   "center": [
+    -0.796,
+    -2.045,
+    15.081
+   ],
+   "size": [
+    0.463,
+    0.633,
+    0.112
+   ],
+   "yaw_deg": -45.0,
+   "box_quelle": "Splat-Ebenenfit in markiertem Bildausschnitt",
+   "foot_splat": [
+    -0.73,
+    0.34,
+    15.03
+   ],
+   "fusspunkt_methode": "Fußpunkt trianguliert (3 Fotos)",
+   "fuss_unsicherheit_m": 0.2
+  },
+  {
+   "key": "F",
+   "type": "Eingeschränktes Haltverbot",
+   "stvo": "286",
+   "zusatz": "Mo-Fr 8-18 h, Sa 8-14 h; auf dem Seitenstreifen (teils überklebt); Pfeil",
+   "mast": "p4",
+   "confidence": 0.97,
+   "hinweis": "von der Mitte aus fast nur von der Kante bzw. schräg zu sehen",
+   "center": [
+    -7.615,
+    -1.968,
+    15.286
+   ],
+   "size": [
+    0.4,
+    0.756,
+    0.098
+   ],
+   "yaw_deg": 48.7,
+   "box_quelle": "Splat-Ebenenfit in markiertem Bildausschnitt",
+   "foot_splat": [
+    -7.6,
+    0.37,
+    15.22
+   ],
+   "fusspunkt_methode": "Fußpunkt trianguliert (2 Fotos)",
+   "fuss_unsicherheit_m": 0.15
+  },
+  {
+   "key": "G",
+   "type": "Verbot der Einfahrt",
+   "stvo": "267",
+   "zusatz": "zwei überklebte Zusatzschilder, Inhalt unlesbar",
+   "mast": "p5",
+   "confidence": 0.98,
+   "hinweis": null,
+   "center": [
+    -10.411,
+    -1.658,
+    8.092
+   ],
+   "size": [
+    0.472,
+    0.876,
+    0.14
+   ],
+   "yaw_deg": 90.8,
+   "box_quelle": "Splat-Ebenenfit in markiertem Bildausschnitt",
+   "foot_splat": [
+    -10.47,
+    0.32,
+    8.06
+   ],
+   "fusspunkt_methode": "Fußpunkt trianguliert (2 Fotos)",
+   "fuss_unsicherheit_m": 0.1
+  },
+  {
+   "key": "H",
+   "type": "Absolutes Haltverbot",
+   "stvo": "283",
+   "zusatz": "stark überklebt",
+   "mast": "p5",
+   "confidence": 0.95,
+   "hinweis": null,
+   "center": [
+    -10.464,
+    -1.052,
+    8.064
+   ],
+   "size": [
+    0.35,
+    0.326,
+    0.08
+   ],
+   "yaw_deg": 155.8,
+   "box_quelle": "Splat-Ebenenfit in markiertem Bildausschnitt",
+   "foot_splat": [
+    -10.47,
+    0.32,
+    8.06
+   ],
+   "fusspunkt_methode": "Fußpunkt trianguliert (2 Fotos)",
+   "fuss_unsicherheit_m": 0.1
+  },
+  {
+   "key": "I",
+   "type": "Straßenname Fr.-Ebert-Str.",
+   "stvo": "437",
+   "zusatz": null,
+   "mast": "p6",
+   "confidence": 0.97,
+   "hinweis": null,
+   "center": [
+    -7.188,
+    -2.296,
+    0.759
+   ],
+   "size": [
+    0.614,
+    0.195,
+    0.1
+   ],
+   "yaw_deg": 86.8,
+   "box_quelle": "Fototriangulation (Splat dort unscharf), am Splat und an Fotos geprüft",
+   "foot_splat": [
+    -7.18,
+    0.2,
+    1.06
+   ],
+   "fusspunkt_methode": "Fußpunkt trianguliert (2 Fotos)",
+   "fuss_unsicherheit_m": 0.15
+  },
+  {
+   "key": "J",
+   "type": "Straßenname Obergrünewalder Str.",
+   "stvo": "437",
+   "zusatz": null,
+   "mast": "p6",
+   "confidence": 0.97,
+   "hinweis": null,
+   "center": [
+    -7.623,
+    -2.072,
+    1.226
+   ],
+   "size": [
+    0.83,
+    0.206,
+    0.1
+   ],
+   "yaw_deg": 15.5,
+   "box_quelle": "Fototriangulation (Splat dort unscharf), am Splat und an Fotos geprüft",
+   "foot_splat": [
+    -7.18,
+    0.2,
+    1.06
+   ],
+   "fusspunkt_methode": "Fußpunkt trianguliert (2 Fotos)",
+   "fuss_unsicherheit_m": 0.15
+  },
+  {
+   "key": "K",
+   "type": "Einbahnstraße (Pfeil links)",
+   "stvo": "220-10",
+   "zusatz": null,
+   "mast": "p6",
+   "confidence": 0.99,
+   "hinweis": null,
+   "center": [
+    -7.177,
+    -1.79,
+    1.114
+   ],
+   "size": [
+    0.624,
+    0.259,
+    0.1
+   ],
+   "yaw_deg": 65.0,
+   "box_quelle": "Splat-Ebenenfit in markiertem Bildausschnitt",
+   "foot_splat": [
+    -7.18,
+    0.2,
+    1.06
+   ],
+   "fusspunkt_methode": "Fußpunkt trianguliert (2 Fotos)",
+   "fuss_unsicherheit_m": 0.15
+  },
+  {
+   "key": "L",
+   "type": "Parken mit Parkschein",
+   "stvo": "314",
+   "zusatz": "mit Parkschein; Parkscheinautomat (Pfeil)",
+   "mast": "p7",
+   "confidence": 0.85,
+   "hinweis": "im Splat unscharf, auf Fotos eindeutig",
+   "center": [
+    -1.547,
+    -2.174,
+    -11.644
+   ],
+   "size": [
+    0.481,
+    0.899,
+    0.1
+   ],
+   "yaw_deg": -51.5,
+   "box_quelle": "Fototriangulation (Splat dort unscharf), am Splat und an Fotos geprüft",
+   "foot_splat": [
+    -1.56,
+    0.14,
+    -11.64
+   ],
+   "fusspunkt_methode": "Fußpunkt verdeckt: Lot unter der Schildmitte",
+   "fuss_unsicherheit_m": 0.4
+  },
+  {
+   "key": "M",
+   "type": "Parken mit Parkschein",
+   "stvo": "314",
+   "zusatz": "mit Parkschein; Pfeil",
+   "mast": "p8",
+   "confidence": 0.92,
+   "hinweis": "im Splat leicht unscharf",
+   "center": [
+    -8.349,
+    -2.07,
+    -10.987
+   ],
+   "size": [
+    0.486,
+    0.607,
+    0.1
+   ],
+   "yaw_deg": 46.2,
+   "box_quelle": "Fototriangulation (Splat dort unscharf), am Splat und an Fotos geprüft",
+   "foot_splat": [
+    -8.33,
+    0.1,
+    -11.24
+   ],
+   "fusspunkt_methode": "Fußpunkt trianguliert (3 Fotos), Mast schief",
+   "fuss_unsicherheit_m": 0.15
+  },
+  {
+   "key": "N",
+   "type": "Absolutes Haltverbot",
+   "stvo": "283",
+   "zusatz": "Parkscheinautomat mit Pfeil und Entfernungsangabe (Zahl unsicher); Pfeile im Zeichen",
+   "mast": "p9",
+   "confidence": 0.88,
+   "hinweis": "im Splat unscharf, auf Fotos eindeutig",
+   "center": [
+    11.307,
+    -1.814,
+    2.126
+   ],
+   "size": [
+    0.504,
+    0.617,
+    0.1
+   ],
+   "yaw_deg": 42.8,
+   "box_quelle": "Fototriangulation (Splat dort unscharf), am Splat und an Fotos geprüft",
+   "foot_splat": [
+    11.19,
+    0.27,
+    2.06
+   ],
+   "fusspunkt_methode": "Fuß hinter Mülltonnen: Mastachse aus 3 Fotos nach unten verlängert (senkrecht angenommen)",
+   "fuss_unsicherheit_m": 0.3
+  },
+  {
+   "key": "O",
+   "type": "Verbot der Einfahrt",
+   "stvo": "267",
+   "zusatz": null,
+   "mast": "p10",
+   "confidence": 0.99,
+   "hinweis": null,
+   "center": [
+    0.481,
+    -1.877,
+    2.265
+   ],
+   "size": [
+    0.485,
+    0.452,
+    0.125
+   ],
+   "yaw_deg": -94.2,
+   "box_quelle": "Splat-Ebenenfit in markiertem Bildausschnitt",
+   "foot_splat": [
+    0.54,
+    0.21,
+    2.25
+   ],
+   "fusspunkt_methode": "Fußpunkt trianguliert (3 Fotos)",
+   "fuss_unsicherheit_m": 0.15
+  },
+  {
+   "key": "P",
+   "type": "Einbahnstraße (Pfeil rechts)",
+   "stvo": "220-20",
+   "zusatz": null,
+   "mast": "p10",
+   "confidence": 0.99,
+   "hinweis": null,
+   "center": [
+    0.503,
+    -1.512,
+    2.264
+   ],
+   "size": [
+    0.641,
+    0.269,
+    0.12
+   ],
+   "yaw_deg": -87.4,
+   "box_quelle": "Splat-Ebenenfit in markiertem Bildausschnitt",
+   "foot_splat": [
+    0.54,
+    0.21,
+    2.25
+   ],
+   "fusspunkt_methode": "Fußpunkt trianguliert (3 Fotos)",
+   "fuss_unsicherheit_m": 0.15
+  }
+ ]
+}

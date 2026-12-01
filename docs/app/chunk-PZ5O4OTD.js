@@ -1,0 +1,1 @@
+var n=e=>!!e.alkis_oid&&e.grenzabstand_m>=.7,r={sicher:{linie:3199320,rand:"#30d158",text:"#d6ffe0"},unsicher:{linie:16766474,rand:"#ffd60a",text:"#fff4c2"}},t=e=>r[n(e)?"sicher":"unsicher"];export{n as a,t as b};

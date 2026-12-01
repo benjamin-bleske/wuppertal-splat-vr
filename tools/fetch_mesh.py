@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Lädt die für die Szene nötigen b3dm-Kacheln nach docs/data/mesh/ (nah fein, fern grob).
 
-Aufruf: python3 tools/fetch_mesh.py [--dry-run]
+Aufruf: python3 tools/fetch_mesh.py [--dry-run] [--render]
+--render: feinere Auswahl für Videos nach .cache/render-mesh/ (nicht Teil der Webseite).
 Kacheln werden unverändert gespeichert. Quelle: 3D-Mesh 2024 der Stadt Wuppertal.
 """
 import concurrent.futures as cf, json, math, pathlib, sys, time, urllib.request
@@ -10,6 +11,8 @@ from urllib.parse import urljoin
 BASE = "https://wupp-3d-data.cismet.de/mesh2024/"
 DOCS = pathlib.Path(__file__).resolve().parent.parent / "docs"
 OUT = DOCS / "data" / "mesh"
+RENDER_OUT = pathlib.Path(__file__).resolve().parent.parent / ".cache" / "render-mesh"
+RENDER_RINGS = [(45, 0.3), (90, 0.6), (160, 2.0), (300, 6.0), (600, 20.0), (1200, 70.0)]
 CACHE = pathlib.Path(__file__).resolve().parent.parent / ".cache" / "mesh"
 # (Abstand vom Kreuzungsmittelpunkt in m, größter zulässiger geometrischer Fehler in m)
 RINGS = [(40, 0.6), (80, 2.0), (180, 7.0), (350, 20.0), (700, 60.0), (1200, 150.0)]
@@ -62,6 +65,9 @@ def select(center):
 
 
 def main():
+    global OUT, RINGS
+    if "--render" in sys.argv:
+        OUT, RINGS = RENDER_OUT, RENDER_RINGS
     CACHE.mkdir(parents=True, exist_ok=True)
     scene = json.loads((DOCS / "data" / "scene.json").read_text())
     tiles = select(scene["anchor_enu"][:2])

@@ -1,0 +1,121 @@
+{
+  "format": "wupp-story",
+  "version": 1,
+  "slides": [
+    {
+      "id": "d1",
+      "title": "Überblick",
+      "note": "",
+      "camera": {
+        "lon": 7.13840074,
+        "lat": 51.25551225,
+        "height": 205.651,
+        "heading": 268.132,
+        "pitch": -67.101,
+        "roll": 0,
+        "fovY": 60
+      },
+      "target": null,
+      "transitionSeconds": 0,
+      "holdSeconds": 1,
+      "data": {
+        "parcels": false,
+        "signs": false,
+        "trees": false,
+        "info": null
+      }
+    },
+    {
+      "id": "d2",
+      "title": "Flurstücke",
+      "note": "",
+      "camera": {
+        "lon": 7.13829155,
+        "lat": 51.25549903,
+        "height": 180.456,
+        "heading": 269.881,
+        "pitch": -62.065,
+        "roll": 0,
+        "fovY": 60
+      },
+      "target": null,
+      "transitionSeconds": 3.5,
+      "holdSeconds": 3.5,
+      "data": {
+        "parcels": true,
+        "signs": false,
+        "trees": false,
+        "info": null
+      }
+    },
+    {
+      "id": "d3",
+      "title": "Verkehrszeichen",
+      "note": "",
+      "camera": {
+        "lon": 7.13800564,
+        "lat": 51.25547929,
+        "height": 144.752,
+        "heading": 305.052,
+        "pitch": 1.067,
+        "roll": 0,
+        "fovY": 62
+      },
+      "target": null,
+      "transitionSeconds": 4,
+      "holdSeconds": 4,
+      "data": {
+        "parcels": true,
+        "signs": true,
+        "trees": false,
+        "info": "VZ-14"
+      }
+    },
+    {
+      "id": "d4",
+      "title": "Bäume",
+      "note": "",
+      "camera": {
+        "lon": 7.13805658,
+        "lat": 51.25546552,
+        "height": 144.505,
+        "heading": 280.267,
+        "pitch": 11.671,
+        "roll": 0,
+        "fovY": 72
+      },
+      "target": null,
+      "transitionSeconds": 4,
+      "holdSeconds": 4,
+      "data": {
+        "parcels": false,
+        "signs": false,
+        "trees": true,
+        "info": "B-05"
+      }
+    },
+    {
+      "id": "d5",
+      "title": "Abschluss",
+      "note": "",
+      "camera": {
+        "lon": 7.13840074,
+        "lat": 51.25551225,
+        "height": 205.651,
+        "heading": 268.132,
+        "pitch": -67.101,
+        "roll": 0,
+        "fovY": 60
+      },
+      "target": null,
+      "transitionSeconds": 4,
+      "holdSeconds": 2,
+      "data": {
+        "parcels": false,
+        "signs": false,
+        "trees": false,
+        "info": null
+      }
+    }
+  ]
+}

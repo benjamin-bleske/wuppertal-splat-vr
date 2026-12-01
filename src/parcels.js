@@ -107,9 +107,7 @@ export async function createParcels(world) {
   world.root.add(group);
 
   let wanted = false;
-  function update(dt) {
-    uniforms.uTime.value += dt;
-    const rise = THREE.MathUtils.clamp(uniforms.uRise.value + (wanted ? dt : -dt * 1.6) / 1.6, 0, 1);
+  function apply(rise) {
     uniforms.uRise.value = rise;
     group.visible = rise > 0;
     if (!group.visible) return;
@@ -121,8 +119,18 @@ export async function createParcels(world) {
       sprite.visible = units < Math.max(world.uniforms.uRadius.value, KEEP);
     }
   }
+  function update(dt) {
+    uniforms.uTime.value += dt;
+    apply(THREE.MathUtils.clamp(uniforms.uRise.value + (wanted ? dt : -dt * 1.6) / 1.6, 0, 1));
+  }
   return {
     update,
+    // fester Zustand für Video und Vorschau: rise 0..1, time in Sekunden (Lauflicht)
+    pose(rise, time) {
+      wanted = rise > 0;
+      uniforms.uTime.value = time;
+      apply(rise);
+    },
     get visible() { return wanted; },
     set visible(on) { wanted = on; },
     set height(m) { uniforms.uHeight.value = m; },

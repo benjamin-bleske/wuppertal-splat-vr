@@ -6,7 +6,7 @@
     "doc": "docs"
   },
   "scripts": {
-    "build": "esbuild src/viewer.js src/georef.js --bundle --splitting --format=esm --minify --outdir=docs/app",
+    "build": "esbuild src/viewer.js src/georef.js src/preview.js src/graph.js --bundle --splitting --format=esm --minify --outdir=docs/app",
     "test": "node --test test/*.mjs",
     "start": "python3 tools/serve.py"
   },

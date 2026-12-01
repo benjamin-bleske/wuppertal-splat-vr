@@ -61,7 +61,7 @@ export function setupVR({
     c.fillText('Ansicht: ' + layers.label(), 400, 52);
     const rows = state.table
       ? [['Linker Stick', 'Modell verschieben'], ['Rechter Stick ↔', 'drehen'], ['Rechter Stick ↕', 'vergrößern / verkleinern'], ['X', 'zurück in die Stadt'], ['B', 'Splat / Mesh vergleichen'], ['Rechten Stick drücken', 'Umgebung'], ['Linker Trigger', 'Flurstücke'], ['Y', 'Hilfe ein/aus']]
-      : [['Linker Stick', 'laufen (Blickrichtung)'], ['Griff halten', 'schneller'], ['Rechter Stick ↔', 'drehen (30°)'], ['Rechter Stick ↕', 'hoch / runter (Fliegen)'], ['Rechter Trigger', 'Teleport'], ['A', 'Gehen / Fliegen'], ['B', 'Splat / Mesh vergleichen'], ['Rechten Stick drücken', 'Umgebung'], ['Linker Trigger', 'Flurstücke'], ['Linken Stick drücken', 'Verkehrszeichen'], ['X', 'Tischmodell'], ['Y', 'Hilfe ein/aus']];
+      : [['Linker Stick', 'laufen (Blickrichtung)'], ['Griff halten', 'schneller'], ['Rechter Stick ↔', 'drehen (30°)'], ['Rechter Stick ↕', 'hoch / runter (Fliegen)'], ['Rechter Trigger', 'Teleport'], ['A', 'Gehen / Fliegen'], ['B', 'Splat / Mesh vergleichen'], ['Rechten Stick drücken', 'Umgebung'], ['Linker Trigger', 'Flurstücke'], ['Linken Stick drücken', 'Zeichen / Bäume'], ['X', 'Tischmodell'], ['Y', 'Hilfe ein/aus']];
     c.font = '28px sans-serif';
     rows.forEach(([k, v], i) => {
       const y = 108 + i * 45;
@@ -162,7 +162,7 @@ export function setupVR({
     if (pressed('left', 5)) state.help = !state.help;
     if (pressed('right', 3)) { features.cycleSurroundings(); drawPanel(); }
     if (pressed('left', 0)) features.toggleParcels();
-    if (pressed('left', 3)) features.toggleSigns();
+    if (pressed('left', 3)) features.cycleObjects();
 
     for (const ray of rays) if (ray.userData.hand === 'left' && panel.parent !== ray) ray.add(panel);
     panel.visible = state.help;
@@ -200,7 +200,7 @@ export function setupVR({
     // Flurstück unter den Füßen in der Hilfetafel anzeigen
     headPose();
     const parcel = features.parcelsOn() ? features.parcelAt(new THREE.Vector3(head.x, rig.position.y, head.z)) : null;
-    const text = parcel ? `Flurstück ${parcel.gemarkung}-${parcel.flur}-${parcel.flurstueck}` : '';
+    const text = parcel ? `Flurstück ${parcel.gemarkung}-${parcel.flur}-${parcel.flurstueck} · ${parcel.oid || ''}` : '';
     if (text !== state.parcel) { state.parcel = text; drawPanel(); }
 
     const right = rays.find((r) => r.userData.hand === 'right');

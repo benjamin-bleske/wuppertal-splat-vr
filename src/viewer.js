@@ -4,6 +4,9 @@ import { createWorld } from './common.js';
 import { setupVR } from './vr.js';
 import { createParcels } from './parcels.js';
 import { createSigns } from './signs.js';
+import { createTrees } from './trees.js';
+import { createInfoPanel } from './info.js';
+import { createLoader } from './loader.js';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -25,18 +28,17 @@ async function main() {
   rig.add(camera);
   scene.add(rig);
 
+  const loading = createLoader($('loading'));
   const world = await createWorld({
     renderer, scene,
     // Detailstufen: mit allen 1,56 Mio. Splats ruckelt das Drehen (neu Sortieren dauert zu lange)
     lod: !params.has('full'),
     textureScale: MOBILE ? 0.5 : 1,
     useLocalGeoref: params.get('georef') === 'local',
-    onProgress: (f) => { $('status').textContent = `Splat lädt … ${Math.round(f * 100)} %`; },
-    onMeshProgress: (m) => {
-      $('mesherror').textContent = m.done < m.total ? `Stadtmodell ${m.done}/${m.total}` : m.failed ? `${m.failed} Mesh-Kacheln fehlen` : '';
-    },
+    onProgress: (f) => loading.splatProgress(f),
+    onMeshProgress: (m) => loading.mesh(m),
   });
-  world.meshReady.catch((e) => { $('mesherror').textContent = 'Stadtmodell: ' + e.message; });
+  world.meshReady.catch((e) => loading.meshFailed(e));
   // Detailstufen (Quest): gleiche Auflösung rundum, damit beim Drehen nichts umspringt
   world.spark.coneFoveate = 1;
   world.spark.behindFoveate = 1;
@@ -46,12 +48,13 @@ async function main() {
 
   const parcels = await createParcels(world).catch((e) => { console.warn(e); return null; });
   const signs = await createSigns(world);
-  Object.assign(window.app, { parcels, signs });
+  const trees = await createTrees(world);
+  Object.assign(window.app, { parcels, signs, trees });
 
   world.splat.initialized.then(
-    () => { $('status').textContent = ''; window.app.ready = true; },
+    () => { loading.splatDone(); window.app.ready = true; },
     (e) => {
-      $('status').textContent = 'Splat konnte nicht geladen werden: ' + e.message;
+      loading.splatFailed(e);
       $('cut').checked = false; // sonst bliebe ein Loch im Mesh
       layers.set(mode);
     },
@@ -112,6 +115,21 @@ async function main() {
       signs.group.visible = !signs.group.visible;
       $('signs').checked = signs.group.visible;
     },
+    setTrees(on) {
+      if (!trees) return;
+      trees.boxes.visible = on;
+      for (const year of ['2021', '2025']) {
+        if (trees.outlines[year]) trees.outlines[year].visible = on && $('crown' + year).checked;
+      }
+      $('trees').checked = on;
+    },
+    // VR-Taste: nichts -> Verkehrszeichen -> Verkehrszeichen und Bäume -> Bäume
+    cycleObjects() {
+      const s = !!signs?.group.visible, t = !!trees?.boxes.visible;
+      const [wantSigns, wantTrees] = !s && !t ? [true, false] : s && !t ? [true, true] : s ? [false, true] : [false, false];
+      if (s !== wantSigns) this.toggleSigns();
+      this.setTrees(wantTrees);
+    },
   };
   $('surround').addEventListener('input', (e) => features.setSurroundings(+e.target.value));
   $('hideBackground').addEventListener('click', () => features.toggleBackground());
@@ -123,9 +141,13 @@ async function main() {
   });
   $('signsRow').hidden = !signs;
   $('signs').addEventListener('change', (e) => { signs.group.visible = e.target.checked; });
+  $('treesRow').hidden = !trees;
+  $('trees').addEventListener('change', (e) => features.setTrees(e.target.checked));
+  for (const year of ['2021', '2025']) $('crown' + year).addEventListener('change', () => features.setTrees($('trees').checked));
   features.setSurroundings(params.has('umgebung') ? +params.get('umgebung') : RANGE);
   if (params.has('flurstuecke')) features.setParcels(true);
   if (params.has('schilder')) features.toggleSigns();
+  if (params.has('baeume')) features.setTrees(true);
   window.app.features = features;
 
   const controls = new OrbitControls(camera, renderer.domElement);
@@ -174,23 +196,27 @@ async function main() {
   }
 
   // Klick zeigt Koordinaten
+  const info = createInfoPanel();
   const ray = new THREE.Raycaster();
   let downAt = null;
   renderer.domElement.addEventListener('pointerdown', (e) => { downAt = [e.clientX, e.clientY]; });
   renderer.domElement.addEventListener('pointerup', (e) => {
     if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 4) return;
     ray.setFromCamera(new THREE.Vector2((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1), camera);
-    const targets = [];
-    if (world.splat.visible) targets.push(world.splat);
-    if (world.mesh.visible) targets.push(world.mesh);
-    const hit = ray.intersectObjects(targets, true)[0];
+    const sign = signs?.pick(ray);
+    if (sign) { info.sign(sign); return; }
+    const tree = trees?.pick(ray);
+    if (tree) { info.tree(tree); return; }
+    // Splat ohne Kinder prüfen: dort hängen die (evtl. ausgeblendeten) Schilder
+    const hits = [];
+    if (world.splat.visible) hits.push(...ray.intersectObject(world.splat, false));
+    if (world.mesh.visible) hits.push(...ray.intersectObject(world.mesh, true));
+    const hit = hits.sort((x, y) => x.distance - y.distance)[0];
     if (!hit) return;
     const g = world.enuToGeo(world.worldToEnu(hit.point));
     const parcel = parcels?.visible ? features.parcelAt(hit.point) : null;
-    const info = parcel
-      ? `\n\nFlurstück ${parcel.gemarkung}-${parcel.flur}-${parcel.flurstueck}\nKennzeichen ${parcel.id}\n${parcel.adresse}\nFläche ${parcel.flaeche_m2} m²`
-      : '';
-    $('coords').textContent = `${g.lat.toFixed(6)}° N  ${g.lon.toFixed(6)}° E\nUTM32  ${g.utmE.toFixed(1)}  ${g.utmN.toFixed(1)}\nHöhe (Ellipsoid)  ${g.h.toFixed(1)} m${info}`;
+    if (parcel) info.parcel(parcel);
+    $('coords').textContent = `${g.lat.toFixed(6)}° N  ${g.lon.toFixed(6)}° E\nUTM32  ${g.utmE.toFixed(1)}  ${g.utmN.toFixed(1)}\nHöhe (Ellipsoid)  ${g.h.toFixed(1)} m`;
   });
 
   const vr = setupVR({
