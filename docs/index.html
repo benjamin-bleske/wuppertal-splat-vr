@@ -15,13 +15,21 @@
   <h2>Ansicht</h2>
   <div class="row"><button data-mode="0">Splat im Mesh</button><button data-mode="1">nur Mesh</button><button data-mode="2">nur Splat</button></div>
   <label><input type="checkbox" id="cut" checked> Mesh im Splat-Bereich ausschneiden</label>
+  <h2>Hintergrund</h2>
+  <div class="row"><button id="hideBackground">Hintergrund wegblenden (H)</button></div>
+  <div class="row"><span>Umgebung</span><input type="range" id="surround" min="0" max="300" step="5" value="300"><span id="surroundOut">alles</span></div>
+  <h2>Daten</h2>
+  <label><input type="checkbox" id="parcels"> ALKIS-Flurstücke (G)</label>
+  <div class="row"><span>Barrierenhöhe</span><input type="range" id="barrier" min="0.4" max="8" step="0.2" value="2.2"><span id="barrierOut">2.2 m</span></div>
+  <div id="signsRow" hidden><label><input type="checkbox" id="signs"> Verkehrszeichen</label></div>
+  <h2>Kamera</h2>
   <div class="row"><button data-view="overview">Übersicht</button><button data-view="top">Draufsicht</button><button data-view="street">Straße</button></div>
   <h2>Steuerung</h2>
   <p class="muted">Maus: drehen, zoomen, verschieben. WASD laufen, Q/E runter/hoch, Shift schneller.<br>Quest 3: im Meta-Browser öffnen und unten auf <b>ENTER VR</b> tippen.</p>
   <h2>Koordinaten (Klick in die Szene)</h2>
   <pre id="coords">–</pre>
   <p><a href="georef.html">Georeferenzierung bearbeiten</a></p>
-  <p class="muted">3D-Mesh: Stadt Wuppertal, bereitgestellt über cismet.</p>
+  <p class="muted">3D-Mesh 2024 © Stadt Wuppertal (CC BY 4.0), Flurstücke: ALKIS, Stadt Wuppertal (dl-zero-de/2.0), bezogen über cismet.</p>
 </div>
 <script type="module" src="app/viewer.js"></script>
 </body>

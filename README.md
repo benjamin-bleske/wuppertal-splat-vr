@@ -30,9 +30,27 @@ Auf GitHub Pages wird die Datei stattdessen heruntergeladen.
 | A | Gehen / Fliegen | |
 | B | Splat im Mesh / nur Mesh / nur Splat | ebenso |
 | X | Tischmodell | zurück |
+| Rechten Stick drücken | Umgebung: alles / 90 m / 45 m / aus | ebenso |
+| Linker Trigger | ALKIS-Flurstücke | ebenso |
+| Linken Stick drücken | Verkehrszeichen (sofern `signs.json` vorhanden) | ebenso |
 | Y | Hilfetafel | ebenso |
 
-Weniger oder mehr Splats in VR: `?splats=400000` an die Adresse anhängen (Standard 600000).
+## Adresszusätze
+
+| Zusatz | Wirkung |
+|---|---|
+| `?splats=300000` | Anzahl Splats (Standard: Rechner 1 Mio., VR 400000) |
+| `?sh=0` | VR ohne blickabhängige Farbe (schneller; Standard 1) |
+| `?scale=0.65` | VR-Auflösung (Standard 0.75) |
+| `?turn=smooth` | stufenlos statt in 30°-Schritten drehen |
+| `?full` | alle Splats ohne Detailstufen (ruckelt beim Drehen) |
+| `?flurstuecke`, `?schilder`, `?umgebung=60` | beim Start einblenden bzw. begrenzen |
+
+## Daten neu erzeugen
+
+    python3 tools/fetch_mesh.py      # Mesh-Kacheln nach docs/data/mesh/
+    python3 tools/ground.py          # Bodenhöhen zum Gehen
+    node tools/fetch_alkis.mjs       # Flurstücke nach docs/data/parcels.json
 
 ## Georeferenz
 
@@ -48,7 +66,10 @@ Das misst die Übereinstimmung mit dem Mesh, nicht die absolute Lagegenauigkeit.
 
 ## Datenquellen
 
-3D-Mesh: Stadt Wuppertal, zur Laufzeit geladen von `wupp-3d-data.cismet.de`.
+3D-Mesh 2024 © Stadt Wuppertal (CC BY 4.0), Kacheln unverändert aus `wupp-3d-data.cismet.de` übernommen.
+Lizenzangabe laut [Datensatz auf Open.NRW](https://open.nrw/dataset/schragluftbilder-wuppertal-03-2024-flachendeckend-w), dort uneinheitlich (auch CC0 genannt).
+
+ALKIS-Flurstücke: Stadt Wuppertal, Datenlizenz Deutschland – Zero 2.0, aus den Vektorkacheln von `tiles.cismet.de` (Stand: Feld `fetched` in `parcels.json`).
 
 ## Splat-Datei
 

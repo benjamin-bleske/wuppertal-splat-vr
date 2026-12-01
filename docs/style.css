@@ -1,6 +1,6 @@
 * { box-sizing: border-box; }
 :root { color-scheme: dark; }
-body { margin: 0; overflow: hidden; background: #11161d; color: #e8eef5; font: 13px/1.45 system-ui, sans-serif; }
+body { margin: 0; overflow: hidden; background: #000; color: #e8eef5; font: 13px/1.45 system-ui, sans-serif; }
 canvas { display: block; touch-action: none; }
 .panel { position: fixed; top: 12px; left: 12px; width: 300px; max-width: calc(100vw - 24px); max-height: calc(100vh - 24px); overflow: auto; padding: 12px 14px; background: rgba(14, 19, 26, .88); border: 1px solid #2b3846; border-radius: 10px; }
 h1 { font-size: 15px; margin: 0 0 2px; }

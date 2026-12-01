@@ -29,12 +29,12 @@
  ],
  "ground": {
   "file": "ground.bin",
-  "size": 560,
+  "size": 800,
   "res": 0.5,
-  "e0": -1916.15,
-  "n0": 1461.64,
-  "hmin": -68.0,
-  "hrange": 26.0
+  "e0": -1976.15,
+  "n0": 1401.64,
+  "hmin": -69.0,
+  "hrange": 52.0
  },
  "mask": {
   "file": "mask.png",

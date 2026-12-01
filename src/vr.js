@@ -7,13 +7,15 @@ const WALK = 2.5, FAST = 4, FLY = 4, SNAP = Math.PI / 6, DEAD = 0.18;
 const TABLE_SCALE = 1 / 120, TABLE_RADIUS = 70; // Radius in Splat-Einheiten (ca. 90 m)
 const UP = new THREE.Vector3(0, 1, 0);
 
-export function setupVR({ renderer, scene, camera, rig, world, layers, onStart, onEnd }) {
+export function setupVR({
+  renderer, scene, camera, rig, world, layers, features, smoothTurn = false, framebufferScale = 0.75, onStart, onEnd,
+}) {
   renderer.xr.enabled = true;
   renderer.xr.setReferenceSpaceType('local-floor');
-  renderer.xr.setFramebufferScaleFactor(0.85);
+  renderer.xr.setFramebufferScaleFactor(framebufferScale);
   document.body.appendChild(VRButton.createButton(renderer));
 
-  const state = { fly: false, table: false, help: true, turnReady: true, aiming: false, target: null, prev: {} };
+  const state = { fly: false, table: false, help: true, turnReady: true, aiming: false, target: null, prev: {}, parcel: '' };
 
   // Controller sichtbar machen
   const factory = new XRControllerModelFactory();
@@ -39,33 +41,36 @@ export function setupVR({ renderer, scene, camera, rig, world, layers, onStart, 
 
   // Hilfetafel am linken Controller
   const canvas = document.createElement('canvas');
-  canvas.width = 768; canvas.height = 560;
+  canvas.width = 768; canvas.height = 720;
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
-  const panel = new THREE.Mesh(new THREE.PlaneGeometry(0.32, 0.32 * (560 / 768)),
+  const panel = new THREE.Mesh(new THREE.PlaneGeometry(0.32, 0.32 * (720 / 768)),
     new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthTest: false }));
   panel.renderOrder = 20;
-  panel.position.set(0.05, 0.17, -0.05);
+  panel.position.set(0.05, 0.2, -0.05);
   panel.rotation.x = -0.6;
 
   function drawPanel() {
     const c = canvas.getContext('2d');
-    c.clearRect(0, 0, 768, 560);
+    c.clearRect(0, 0, 768, 720);
     c.fillStyle = 'rgba(12,16,22,0.88)';
-    c.beginPath(); c.roundRect(0, 0, 768, 560, 28); c.fill();
+    c.beginPath(); c.roundRect(0, 0, 768, 720, 28); c.fill();
     c.fillStyle = '#33e0ff'; c.font = 'bold 34px sans-serif';
     c.fillText(state.table ? 'Tischmodell' : state.fly ? 'Fliegen' : 'Gehen', 30, 52);
     c.fillStyle = '#9fb0c0'; c.font = '28px sans-serif';
-    c.fillText('Ansicht: ' + layers.label(), 330, 52);
+    c.fillText('Ansicht: ' + layers.label(), 400, 52);
     const rows = state.table
-      ? [['Linker Stick', 'Modell verschieben'], ['Rechter Stick ↔', 'drehen'], ['Rechter Stick ↕', 'vergrößern / verkleinern'], ['X', 'zurück in die Stadt'], ['B', 'Splat / Mesh vergleichen'], ['Y', 'Hilfe ein/aus']]
-      : [['Linker Stick', 'laufen (Blickrichtung)'], ['Griff halten', 'schneller'], ['Rechter Stick ↔', 'drehen (30°)'], ['Rechter Stick ↕', 'hoch / runter (Fliegen)'], ['Rechter Trigger', 'Teleport'], ['A', 'Gehen / Fliegen'], ['B', 'Splat / Mesh vergleichen'], ['X', 'Tischmodell'], ['Y', 'Hilfe ein/aus']];
+      ? [['Linker Stick', 'Modell verschieben'], ['Rechter Stick ↔', 'drehen'], ['Rechter Stick ↕', 'vergrößern / verkleinern'], ['X', 'zurück in die Stadt'], ['B', 'Splat / Mesh vergleichen'], ['Rechten Stick drücken', 'Umgebung'], ['Linker Trigger', 'Flurstücke'], ['Y', 'Hilfe ein/aus']]
+      : [['Linker Stick', 'laufen (Blickrichtung)'], ['Griff halten', 'schneller'], ['Rechter Stick ↔', 'drehen (30°)'], ['Rechter Stick ↕', 'hoch / runter (Fliegen)'], ['Rechter Trigger', 'Teleport'], ['A', 'Gehen / Fliegen'], ['B', 'Splat / Mesh vergleichen'], ['Rechten Stick drücken', 'Umgebung'], ['Linker Trigger', 'Flurstücke'], ['Linken Stick drücken', 'Verkehrszeichen'], ['X', 'Tischmodell'], ['Y', 'Hilfe ein/aus']];
     c.font = '28px sans-serif';
     rows.forEach(([k, v], i) => {
-      const y = 112 + i * 50;
+      const y = 108 + i * 45;
       c.fillStyle = '#ffffff'; c.fillText(k, 30, y);
-      c.fillStyle = '#c7d2dd'; c.fillText(v, 330, y);
+      c.fillStyle = '#c7d2dd'; c.fillText(v, 400, y);
     });
+    c.fillStyle = '#7fc4ff';
+    c.fillText(`Umgebung: ${features.surroundingsLabel()}`, 30, 650);
+    if (state.parcel) c.fillText(state.parcel, 30, 694);
     tex.needsUpdate = true;
   }
 
@@ -92,7 +97,7 @@ export function setupVR({ renderer, scene, camera, rig, world, layers, onStart, 
   function setTable(on) {
     state.table = on;
     world.root.rotation.set(0, 0, 0);
-    world.uniforms.uRadius.value = on ? TABLE_RADIUS : 0;
+    world.surroundings.table = on ? TABLE_RADIUS : Infinity;
     if (on) {
       headPose();
       tableCenter.copy(head).addScaledVector(dir, 0.9);
@@ -155,6 +160,9 @@ export function setupVR({ renderer, scene, camera, rig, world, layers, onStart, 
     if (pressed('right', 4) && !state.table) { state.fly = !state.fly; drawPanel(); }
     if (pressed('left', 4)) { setTable(!state.table); drawPanel(); }
     if (pressed('left', 5)) state.help = !state.help;
+    if (pressed('right', 3)) { features.cycleSurroundings(); drawPanel(); }
+    if (pressed('left', 0)) features.toggleParcels();
+    if (pressed('left', 3)) features.toggleSigns();
 
     for (const ray of rays) if (ray.userData.hand === 'left' && panel.parent !== ray) ray.add(panel);
     panel.visible = state.help;
@@ -174,7 +182,8 @@ export function setupVR({ renderer, scene, camera, rig, world, layers, onStart, 
     const speed = WALK * (down('left', 1) || down('right', 1) ? FAST : 1);
     rig.position.addScaledVector(move, speed * dt);
 
-    if (Math.abs(rx) > 0.7 && state.turnReady && Math.abs(rx) > Math.abs(ry)) { turnRig(-Math.sign(rx) * SNAP); state.turnReady = false; }
+    if (smoothTurn) { if (Math.abs(rx) > Math.abs(ry)) turnRig(-rx * 1.6 * dt); }
+    else if (Math.abs(rx) > 0.7 && state.turnReady && Math.abs(rx) > Math.abs(ry)) { turnRig(-Math.sign(rx) * SNAP); state.turnReady = false; }
     if (Math.abs(rx) < 0.3) state.turnReady = true;
     if (Math.abs(ry) > Math.abs(rx) && Math.abs(ry) > 0.4) {
       if (!state.fly) { state.fly = true; drawPanel(); }
@@ -187,6 +196,12 @@ export function setupVR({ renderer, scene, camera, rig, world, layers, onStart, 
       if (!state.fly) rig.position.y += (ground - rig.position.y) * Math.min(1, dt * 10);
       else rig.position.y = Math.max(rig.position.y, ground);
     }
+
+    // Flurstück unter den Füßen in der Hilfetafel anzeigen
+    headPose();
+    const parcel = features.parcelsOn() ? features.parcelAt(new THREE.Vector3(head.x, rig.position.y, head.z)) : null;
+    const text = parcel ? `Flurstück ${parcel.gemarkung}-${parcel.flur}-${parcel.flurstueck}` : '';
+    if (text !== state.parcel) { state.parcel = text; drawPanel(); }
 
     const right = rays.find((r) => r.userData.hand === 'right');
     const trigger = down('right', 0);

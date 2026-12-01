@@ -14,15 +14,15 @@ async function main() {
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
   document.body.prepend(renderer.domElement);
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x1b2129);
+  scene.background = new THREE.Color(0x000000);
   const camera = new THREE.PerspectiveCamera(50, 1, 0.2, 8000);
 
   const world = await createWorld({
     renderer, scene,
     lod: false, // volle Auflösung und direkter Zugriff auf alle Splats zum Anklicken
     onProgress: (f) => { $('status').textContent = `Splat lädt … ${Math.round(f * 100)} %`; },
+    onMeshProgress: (m) => { $('mesherror').textContent = m.done < m.total ? `Stadtmodell ${m.done}/${m.total}` : m.failed ? `${m.failed} Mesh-Kacheln fehlen` : ''; },
   });
-  world.tiles.errorTarget = 6;
   world.uniforms.uCutOn.value = false;
   world.splat.initialized.then(() => { $('status').textContent = ''; window.app.ready = true; });
   const { georef } = world;
@@ -75,7 +75,7 @@ async function main() {
   const show = () => {
     const picking = pick.step;
     world.splat.visible = picking ? picking === 'splat' : $('showSplat').checked;
-    world.tiles.group.visible = picking ? picking === 'mesh' : $('showMesh').checked;
+    world.mesh.visible = picking ? picking === 'mesh' : $('showMesh').checked;
   };
   $('showSplat').onchange = show;
   $('showMesh').onchange = show;
@@ -251,7 +251,7 @@ async function main() {
       pick.local = local;
       setPick('mesh');
     } else {
-      const hit = ray.intersectObject(world.tiles.group, true).find((h) => h.distance >= ray.near);
+      const hit = ray.intersectObject(world.mesh, true).find((h) => h.distance >= ray.near);
       if (!hit) { $('hint').textContent = 'Dort ist noch kein Mesh geladen. Bitte erneut klicken.'; return; }
       pairs.push({ local: pick.local, enu: world.worldToEnu(hit.point) });
       setPick(null);
@@ -327,7 +327,7 @@ async function main() {
     // Marker unabhängig vom Zoom gleich groß halten
     const k = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * 0.011;
     for (const m of markers.children) m.scale.setScalar(camera.position.distanceTo(m.position) * k * (m.material.wireframe ? 1.5 : 0.8));
-    world.update([camera]);
+    world.update();
     renderer.render(scene, camera);
   });
 }

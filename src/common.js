@@ -7,7 +7,7 @@
 //   p_enu = scale * R(q) * p_splat + t
 import * as THREE from 'three';
 import { SparkRenderer, SplatMesh } from '@sparkjsdev/spark';
-import { TilesRenderer } from '3d-tiles-renderer';
+import { loadMesh } from './mesh.js';
 import proj4 from 'proj4';
 
 export const Q_ENU_TO_WORLD = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2);
@@ -19,6 +19,8 @@ async function fetchOk(url) {
   return r;
 }
 
+export const NO_LIMIT = 1e6;
+
 export function parseGeoref(j) {
   return {
     scale: j.scale,
@@ -27,7 +29,9 @@ export function parseGeoref(j) {
   };
 }
 
-export async function createWorld({ renderer, scene, lod = true, useLocalGeoref = false, onProgress = () => {} }) {
+export async function createWorld({
+  renderer, scene, lod = true, textureScale = 1, useLocalGeoref = false, onProgress = () => {}, onMeshProgress = () => {},
+}) {
   const cfg = await (await fetchOk('data/scene.json')).json();
   let georefJson = await (await fetchOk('data/georef.json')).json();
   if (useLocalGeoref) {
@@ -68,7 +72,7 @@ export async function createWorld({ renderer, scene, lod = true, useLocalGeoref 
   const m = cfg.mask;
   const uniforms = {
     uCutOn: { value: true },
-    uRadius: { value: 0 }, // > 0: Mesh nur im Umkreis zeigen (Tischmodell)
+    uRadius: { value: NO_LIMIT }, // Umgebung nur bis zu diesem Abstand zeigen (Splat-Einheiten)
     uCenter: { value: new THREE.Vector2(cfg.splat_center[0], cfg.splat_center[2]) },
     uWorldToSplat: { value: new THREE.Matrix4() },
     uMask: { value: maskTex },
@@ -88,11 +92,15 @@ export async function createWorld({ renderer, scene, lod = true, useLocalGeoref 
 uniform bool uCutOn; uniform float uRadius; uniform vec2 uCenter; uniform sampler2D uMask; uniform vec4 uMaskRect; uniform vec2 uMaskY;
 varying vec3 vSplatPos;`)
         .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
-if (uRadius > 0.0 && distance(vSplatPos.xz, uCenter) > uRadius) discard;
+float centerDist = distance(vSplatPos.xz, uCenter);
+if (centerDist > uRadius) discard;
 if (uCutOn && vSplatPos.y > uMaskY.x && vSplatPos.y < uMaskY.y) {
   vec2 uv = (vSplatPos.xz - uMaskRect.xy) / uMaskRect.zw;
   if (all(greaterThan(uv, vec2(0.0))) && all(lessThan(uv, vec2(1.0))) && texture2D(uMask, uv).r > 0.5) discard;
-}`);
+}`)
+        // weicher Rand nach Schwarz, wenn die Umgebung begrenzt ist
+        .replace('#include <dithering_fragment>', `#include <dithering_fragment>
+gl_FragColor.rgb *= 1.0 - smoothstep(uRadius * 0.8, uRadius, centerDist);`);
     };
     mat.customProgramCacheKey = () => 'splat-cutout';
   }
@@ -108,37 +116,29 @@ if (uCutOn && vSplatPos.y > uMaskY.x && vSplatPos.y < uMaskY.y) {
     mat.needsUpdate = true;
   }
 
-  const tiles = new TilesRenderer(cfg.tileset);
-  tiles.group.matrixAutoUpdate = false;
-  // Der Stadtserver ist teils langsam: Zwischenstufen überspringen und weniger gleichzeitig laden.
-  tiles.loadAncestors = false;
-  tiles.loadSiblings = true;
-  tiles.downloadQueue.maxJobsPerOrigin = 10;
-  // Welt <- ENU <- ECEF. Direkt als Matrix, ohne Zerlegung: sonst gehen bei 6000 km Abstand Meter verloren.
-  const worldFromEnu = new THREE.Matrix4().set(1, 0, 0, -Ae, 0, 0, 1, -Au, 0, -1, 0, An, 0, 0, 0, 1);
-  // Die Matrix im Tileset ist auf 6 Stellen gerundet. Die Drehung wird exakt orthonormalisiert (sonst warnt der
-  // Renderer bei jeder Kachel wegen ungleicher Skalierung); die Verschiebung hebt sich dabei exakt auf.
-  const bx = new THREE.Vector3(), by = new THREE.Vector3(), bz = new THREE.Vector3();
-  ecefFromEnu.extractBasis(bx, by, bz);
-  bx.normalize();
-  by.addScaledVector(bx, -by.dot(bx)).normalize();
-  bz.crossVectors(bx, by);
-  const rigid = new THREE.Matrix4().makeBasis(bx, by, bz).copyPosition(ecefFromEnu);
-  tiles.group.matrix.copy(worldFromEnu).multiply(rigid.invert());
-  tiles.addEventListener('load-model', ({ scene: model }) => {
-    model.traverse((o) => {
-      if (!o.isMesh) return;
-      patchMaterial(o.material);
-      styleMaterial(o.material);
-    });
+  // Lokal mitgelieferte Kacheln: einmal laden, danach keine Arbeit mehr pro Bild
+  const mesh = new THREE.Group();
+  root.add(mesh);
+  const meshState = { done: 0, total: 0, failed: 0 };
+  const meshReady = loadMesh({
+    group: mesh,
+    offset: new THREE.Vector3(-Ae, -Au, An),
+    textureScale,
+    anisotropy: Math.min(4, renderer.capabilities.getMaxAnisotropy()),
+    prepare: (material) => { patchMaterial(material); styleMaterial(material); },
+    onProgress: (state) => { Object.assign(meshState, state); onMeshProgress(meshState); },
   });
-  let meshError = null;
-  tiles.addEventListener('load-error', (e) => { meshError = e.error?.message || String(e.error || 'Ladefehler'); console.warn('Mesh', e); });
-  root.add(tiles.group);
 
   function setMeshStyle(patch) {
     Object.assign(meshStyle, patch);
-    tiles.forEachLoadedModel((model) => model.traverse((o) => o.isMesh && styleMaterial(o.material)));
+    mesh.traverse((o) => o.isMesh && styleMaterial(o.material));
+  }
+
+  // Umgebung (Mesh, Flurstücke) bis zu einem Radius in Metern um die Kreuzung; weich animiert
+  const surroundings = { meters: Infinity, table: Infinity, current: NO_LIMIT };
+  const FULL = 420; // ab hier liegt ohnehin alles im Dunst
+  function radiusTarget() {
+    return Math.min(surroundings.meters >= FULL ? NO_LIMIT : surroundings.meters / georef.scale, surroundings.table);
   }
 
   // --- Splat -----------------------------------------------------------------
@@ -178,20 +178,20 @@ if (uCutOn && vSplatPos.y > uMaskY.x && vSplatPos.y < uMaskY.y) {
     return new THREE.Vector3(x, y, z).multiplyScalar(georef.scale).applyQuaternion(splat.quaternion).add(splat.position);
   }
 
-  // Pro Bild aufrufen (cameras: aktive Kameras, size: Auflösung je Auge)
-  let activeCameras = [];
-  const size = new THREE.Vector2();
-  function update(cameras, resolution) {
+  // Pro Bild aufrufen
+  function update(dt = 0.016) {
+    const target = radiusTarget();
+    if (target !== surroundings.current) {
+      // von "unbegrenzt" aus erst auf den sichtbaren Bereich springen, dann gleiten
+      const far = FULL / georef.scale;
+      let r = Math.min(surroundings.current, far);
+      const goal = Math.min(target, far);
+      r += (goal - r) * Math.min(1, dt * 3.5);
+      surroundings.current = Math.abs(goal - r) < 0.4 ? target : r;
+      uniforms.uRadius.value = surroundings.current;
+    }
     scene.updateMatrixWorld();
     uniforms.uWorldToSplat.value.copy(splat.matrixWorld).invert();
-    for (const c of activeCameras) if (!cameras.includes(c)) tiles.deleteCamera(c);
-    activeCameras = cameras;
-    for (const c of cameras) {
-      tiles.setCamera(c);
-      if (resolution) tiles.setResolution(c, resolution.x, resolution.y);
-      else tiles.setResolution(c, renderer.getDrawingBufferSize(size));
-    }
-    tiles.update();
   }
 
   function georefToJson(method) {
@@ -212,9 +212,8 @@ if (uCutOn && vSplatPos.y > uMaskY.x && vSplatPos.y < uMaskY.y) {
   }
 
   return {
-    cfg, root, tiles, spark, splat, georef, georefJson, uniforms,
+    cfg, root, mesh, meshReady, meshState, spark, splat, georef, georefJson, uniforms, surroundings, FULL,
     applyGeoref, setMeshStyle, groundAt, splatToWorld, update, georefToJson,
     enuToWorld, worldToEnu, enuToGeo,
-    get meshError() { return meshError; },
   };
 }

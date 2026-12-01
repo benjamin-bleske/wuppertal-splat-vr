@@ -2,9 +2,13 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { createWorld } from './common.js';
 import { setupVR } from './vr.js';
+import { createParcels } from './parcels.js';
+import { createSigns } from './signs.js';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
+const MOBILE = /OculusBrowser|Quest|Android|iPhone|iPad/.test(navigator.userAgent);
+const BACKGROUND = 0x000000;
 
 async function main() {
   const renderer = new THREE.WebGLRenderer({ antialias: false });
@@ -13,23 +17,36 @@ async function main() {
   document.body.prepend(renderer.domElement);
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0xaec4d8);
-  // Dunst am Horizont; die Sichtweite begrenzt zugleich, wie viel Stadt geladen wird
-  scene.fog = new THREE.Fog(0xaec4d8, 700, 2000);
-  const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.15, 2200);
+  scene.background = new THREE.Color(BACKGROUND);
+  // Stadtmodell läuft am Horizont weich ins Schwarze aus
+  scene.fog = new THREE.Fog(BACKGROUND, 220, 650);
+  const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.15, 2000);
   const rig = new THREE.Group();
   rig.add(camera);
   scene.add(rig);
 
   const world = await createWorld({
     renderer, scene,
+    // Detailstufen: mit allen 1,56 Mio. Splats ruckelt das Drehen (neu Sortieren dauert zu lange)
+    lod: !params.has('full'),
+    textureScale: MOBILE ? 0.5 : 1,
     useLocalGeoref: params.get('georef') === 'local',
     onProgress: (f) => { $('status').textContent = `Splat lädt … ${Math.round(f * 100)} %`; },
+    onMeshProgress: (m) => {
+      $('mesherror').textContent = m.done < m.total ? `Stadtmodell ${m.done}/${m.total}` : m.failed ? `${m.failed} Mesh-Kacheln fehlen` : '';
+    },
   });
-  world.tiles.errorTarget = 8;
-  world.tiles.lruCache.minBytesSize = 500e6;
-  world.tiles.lruCache.maxBytesSize = 800e6;
+  world.meshReady.catch((e) => { $('mesherror').textContent = 'Stadtmodell: ' + e.message; });
+  // Detailstufen (Quest): gleiche Auflösung rundum, damit beim Drehen nichts umspringt
+  world.spark.coneFoveate = 1;
+  world.spark.behindFoveate = 1;
+  const desktopSplats = +params.get('splats') || (MOBILE ? 600000 : 1000000);
+  world.spark.lodSplatCount = desktopSplats;
   window.app = { world, camera, renderer };
+
+  const parcels = await createParcels(world).catch((e) => { console.warn(e); return null; });
+  const signs = await createSigns(world);
+  Object.assign(window.app, { parcels, signs });
 
   world.splat.initialized.then(
     () => { $('status').textContent = ''; window.app.ready = true; },
@@ -48,7 +65,7 @@ async function main() {
       mode = i;
       const [, s, m] = modes[i];
       world.splat.visible = s;
-      world.tiles.group.visible = m;
+      world.mesh.visible = m;
       world.uniforms.uCutOn.value = s && $('cut').checked;
       document.querySelectorAll('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.mode === i));
     },
@@ -59,10 +76,60 @@ async function main() {
   $('cut').addEventListener('change', () => layers.set(mode));
   layers.set(0);
 
+  // Hintergrund (Umgebung), Flurstücke, Verkehrszeichen: gemeinsam für Desktop und VR
+  const RANGE = +$('surround').max;
+  let lastRadius = RANGE;
+  const features = {
+    setSurroundings(meters) {
+      world.surroundings.meters = meters >= RANGE ? Infinity : meters;
+      $('surround').value = Math.min(meters, RANGE);
+      $('surroundOut').textContent = meters >= RANGE ? 'alles' : meters <= 0 ? 'ausgeblendet' : `${Math.round(meters)} m`;
+      $('hideBackground').setAttribute('aria-pressed', meters <= 0);
+    },
+    toggleBackground() {
+      const current = +$('surround').value;
+      if (current > 0) { lastRadius = current; this.setSurroundings(0); }
+      else this.setSurroundings(lastRadius);
+    },
+    cycleSurroundings() {
+      const current = +$('surround').value;
+      this.setSurroundings(current > 100 ? 90 : current > 50 ? 45 : current > 0 ? 0 : RANGE);
+    },
+    surroundingsLabel: () => $('surroundOut').textContent,
+    setParcels(on) {
+      if (!parcels) return;
+      parcels.visible = on;
+      $('parcels').checked = on;
+    },
+    toggleParcels() { this.setParcels(!parcels?.visible); },
+    parcelAt: (worldPoint) => parcels?.at(world.worldToEnu(world.root.worldToLocal(worldPoint.clone()))) || null,
+    parcelsOn: () => !!parcels?.visible,
+    toggleSigns() {
+      if (!signs) return;
+      signs.group.visible = !signs.group.visible;
+      $('signs').checked = signs.group.visible;
+    },
+  };
+  $('surround').addEventListener('input', (e) => features.setSurroundings(+e.target.value));
+  $('hideBackground').addEventListener('click', () => features.toggleBackground());
+  $('parcels').disabled = !parcels;
+  $('parcels').addEventListener('change', (e) => features.setParcels(e.target.checked));
+  $('barrier').addEventListener('input', (e) => {
+    if (parcels) parcels.height = +e.target.value;
+    $('barrierOut').textContent = `${(+e.target.value).toFixed(1)} m`;
+  });
+  $('signsRow').hidden = !signs;
+  $('signs').addEventListener('change', (e) => { signs.group.visible = e.target.checked; });
+  features.setSurroundings(params.has('umgebung') ? +params.get('umgebung') : RANGE);
+  if (params.has('flurstuecke')) features.setParcels(true);
+  if (params.has('schilder')) features.toggleSigns();
+  window.app.features = features;
+
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
   controls.maxDistance = 1500;
   controls.screenSpacePanning = false;
+  window.app.controls = controls;
 
   const views = {
     overview: () => [world.splatToWorld(32, -38, 36), world.splatToWorld(-5, 0, 6)],
@@ -80,7 +147,13 @@ async function main() {
 
   // Laufen mit WASD / Pfeiltasten
   const keys = new Set();
-  addEventListener('keydown', (e) => { if (!e.metaKey && !e.ctrlKey) keys.add(e.code); });
+  addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey) return;
+    if (e.code === 'KeyH' && !e.repeat) features.toggleBackground();
+    if (e.code === 'KeyG' && !e.repeat) features.toggleParcels();
+    if (e.target.matches?.('input[type=range]')) return;
+    keys.add(e.code);
+  });
   addEventListener('keyup', (e) => keys.delete(e.code));
   addEventListener('blur', () => keys.clear());
   function walk(dt) {
@@ -106,40 +179,49 @@ async function main() {
     ray.setFromCamera(new THREE.Vector2((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1), camera);
     const targets = [];
     if (world.splat.visible) targets.push(world.splat);
-    if (world.tiles.group.visible) targets.push(world.tiles.group);
+    if (world.mesh.visible) targets.push(world.mesh);
     const hit = ray.intersectObjects(targets, true)[0];
     if (!hit) return;
     const g = world.enuToGeo(world.worldToEnu(hit.point));
-    $('coords').textContent = `${g.lat.toFixed(6)}° N  ${g.lon.toFixed(6)}° E\nUTM32  ${g.utmE.toFixed(1)}  ${g.utmN.toFixed(1)}\nHöhe (Ellipsoid)  ${g.h.toFixed(1)} m`;
+    const parcel = parcels?.visible ? features.parcelAt(hit.point) : null;
+    const info = parcel
+      ? `\n\nFlurstück ${parcel.gemarkung}-${parcel.flur}-${parcel.flurstueck}\nKennzeichen ${parcel.id}\n${parcel.adresse}\nFläche ${parcel.flaeche_m2} m²`
+      : '';
+    $('coords').textContent = `${g.lat.toFixed(6)}° N  ${g.lon.toFixed(6)}° E\nUTM32  ${g.utmE.toFixed(1)}  ${g.utmN.toFixed(1)}\nHöhe (Ellipsoid)  ${g.h.toFixed(1)} m${info}`;
   });
 
   const vr = setupVR({
-    renderer, scene, camera, rig, world, layers,
+    renderer, scene, camera, rig, world, layers, features,
+    smoothTurn: params.get('turn') === 'smooth',
+    framebufferScale: +params.get('scale') || 0.75,
     onStart: () => {
       controls.enabled = false;
-      world.tiles.errorTarget = 24;
-      camera.far = 900;
-      scene.fog.near = 300; scene.fog.far = 880;
-      world.tiles.lruCache.minBytesSize = 250e6;
-      world.tiles.lruCache.maxBytesSize = 350e6;
+      scene.fog.near = 180; scene.fog.far = 520;
+      camera.far = 700;
+      // Brille: weniger Rechenlast je Bild, damit Kopfdrehungen flüssig bleiben
       world.spark.maxStdDev = Math.sqrt(5);
-      world.spark.lodSplatCount = +params.get('splats') || 600000;
+      world.spark.maxPixelRadius = 256;
+      world.spark.lodSplatCount = +params.get('splats') || 400000;
+      setSh(params.has('sh') ? +params.get('sh') : 1);
     },
     onEnd: () => {
       controls.enabled = true;
-      world.tiles.errorTarget = 8;
-      world.tiles.lruCache.minBytesSize = 500e6;
-      world.tiles.lruCache.maxBytesSize = 800e6;
-      camera.far = 2200;
-      scene.fog.near = 700; scene.fog.far = 2000;
+      scene.fog.near = 220; scene.fog.far = 650;
+      camera.far = 2000;
       world.spark.maxStdDev = Math.sqrt(8);
-      world.spark.lodSplatCount = undefined;
+      world.spark.maxPixelRadius = 512;
+      world.spark.lodSplatCount = desktopSplats;
+      setSh(3);
       rig.position.set(0, 0, 0); rig.rotation.set(0, 0, 0);
       camera.fov = 60; camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
       renderer.setSize(innerWidth, innerHeight);
       setView('overview');
     },
   });
+  function setSh(degree) {
+    world.splat.maxSh = degree;
+    world.splat.updateGenerator();
+  }
   window.app.vr = vr;
 
   addEventListener('resize', () => {
@@ -150,21 +232,13 @@ async function main() {
   });
 
   const timer = new THREE.Clock();
-  const eye = new THREE.Vector2();
   renderer.setAnimationLoop(() => {
     const dt = Math.min(timer.getDelta(), 0.1);
-    if (renderer.xr.isPresenting) {
-      vr.update(dt);
-      const cams = renderer.xr.getCamera().cameras;
-      const vp = cams[0]?.viewport;
-      world.update(cams.length ? [...cams] : [camera], vp ? eye.set(vp.z, vp.w) : null);
-    } else {
-      walk(dt);
-      controls.update();
-      world.update([camera]);
-    }
+    if (renderer.xr.isPresenting) vr.update(dt);
+    else { walk(dt); controls.update(); }
+    parcels?.update(dt);
+    world.update(dt);
     renderer.render(scene, camera);
-    if (world.meshError) $('mesherror').textContent = 'Mesh-Kacheln: ' + world.meshError;
   });
 }
 
