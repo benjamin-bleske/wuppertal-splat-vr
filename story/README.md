@@ -218,3 +218,8 @@ Adresse wie die Vorschau). Beispiel: `preview.html?story=story/demo-fachdaten.st
 Die verknüpften Gebäude werden beim Start von `ogc-api.nrw.de` geladen.
 
     node tools/render/render.mjs stories/meine.json
+
+Mit `--ohne-splat` entsteht eine Fassung nur mit dem Stadtmodell (`..._nur-mesh_...`).
+
+Jeder Lauf schreibt neue Dateien `renders/<story>_<JJJJMMTT-HHMMSS>.mp4` samt der verwendeten `.json`; ältere Videos
+bleiben erhalten. Die Einzelbilder in `.cache/frames/` werden nach erfolgreichem Video gelöscht.

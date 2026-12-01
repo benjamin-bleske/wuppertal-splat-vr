@@ -29,8 +29,15 @@ async function main() {
   const output = Object.assign(document.createElement('canvas'), { width: job.width, height: job.height });
   const ctx = output.getContext('2d');
 
+  // nur Stadtmodell: Splats nicht zeichnen und das Mesh dort nicht ausschneiden. Das Splat-Objekt bleibt
+  // sichtbar, weil an ihm die Boxen der Verkehrszeichen und Bäume hängen.
+  if (job.meshOnly) {
+    world.spark.visible = false;
+    world.uniforms.uCutOn.value = false;
+  }
   async function draw() {
     world.update(1);
+    if (job.meshOnly) return void renderer.render(scene, camera);
     renderer.render(scene, camera); // setzt die Bildgröße für Spark
     await world.spark.update({ scene, camera });
     for (let i = 0; world.spark.sorting || world.spark.sortDirty; i++) {
