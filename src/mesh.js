@@ -34,7 +34,7 @@ export async function loadMesh({ group, offset, textureScale, anisotropy, prepar
   async function worker() {
     for (let tile = queue.shift(); tile; tile = queue.shift()) {
       try {
-        const res = await fetch('data/mesh/' + tile.file);
+        const res = await fetch(`data/mesh/${tile.file}?v=${tile.bytes}`);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const { scene } = await loader.parseAsync(glbFromB3dm(await res.arrayBuffer()), '');
         const textures = [];

@@ -46,6 +46,11 @@ Auf GitHub Pages wird die Datei stattdessen heruntergeladen.
 | `?full` | alle Splats ohne Detailstufen (ruckelt beim Drehen) |
 | `?flurstuecke`, `?schilder`, `?umgebung=60` | beim Start einblenden bzw. begrenzen |
 
+## Laden
+
+Splat (38 MB) und Mesh (149 MB) werden beim ersten Besuch geladen und dann im Browser behalten (`docs/sw.js`).
+Wird `splat.spz` ersetzt, `splat_bytes` in `scene.json` anpassen.
+
 ## Daten neu erzeugen
 
     python3 tools/fetch_mesh.py      # Mesh-Kacheln nach docs/data/mesh/

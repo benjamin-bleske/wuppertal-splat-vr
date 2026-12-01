@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import { SparkRenderer, SplatMesh } from '@sparkjsdev/spark';
 import { loadMesh } from './mesh.js';
+import { startCache } from './cache.js';
 import proj4 from 'proj4';
 
 export const Q_ENU_TO_WORLD = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2);
@@ -32,6 +33,7 @@ export function parseGeoref(j) {
 export async function createWorld({
   renderer, scene, lod = true, textureScale = 1, useLocalGeoref = false, onProgress = () => {}, onMeshProgress = () => {},
 }) {
+  await startCache();
   const cfg = await (await fetchOk('data/scene.json')).json();
   let georefJson = await (await fetchOk('data/georef.json')).json();
   if (useLocalGeoref) {
@@ -145,7 +147,8 @@ gl_FragColor.rgb *= 1.0 - smoothstep(uRadius * 0.8, uRadius, centerDist);`);
   const spark = new SparkRenderer({ renderer });
   scene.add(spark);
   const splat = new SplatMesh({
-    url: 'data/' + cfg.splat,
+    url: `data/${cfg.splat}?v=${cfg.splat_bytes}`,
+    fileName: cfg.splat,
     lod,
     onProgress: (e) => e.total && onProgress(e.loaded / e.total),
   });

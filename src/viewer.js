@@ -60,13 +60,15 @@ async function main() {
   // Ebenen: gilt für Desktop-Knöpfe und VR-Taste B
   const modes = [['Splat im Mesh', true, true], ['nur Mesh', false, true], ['nur Splat', true, false]];
   let mode = 0;
+  let splatReady = false;
   const layers = {
     set(i) {
       mode = i;
       const [, s, m] = modes[i];
       world.splat.visible = s;
       world.mesh.visible = m;
-      world.uniforms.uCutOn.value = s && $('cut').checked;
+      // erst ausschneiden, wenn der Splat da ist, sonst klafft beim Laden ein Loch
+      world.uniforms.uCutOn.value = s && $('cut').checked && splatReady;
       document.querySelectorAll('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.mode === i));
     },
     cycle() { this.set((mode + 1) % modes.length); },
@@ -75,6 +77,7 @@ async function main() {
   document.querySelectorAll('[data-mode]').forEach((b) => b.addEventListener('click', () => layers.set(+b.dataset.mode)));
   $('cut').addEventListener('change', () => layers.set(mode));
   layers.set(0);
+  world.splat.initialized.then(() => { splatReady = true; layers.set(mode); }, () => {});
 
   // Hintergrund (Umgebung), Flurstücke, Verkehrszeichen: gemeinsam für Desktop und VR
   const RANGE = +$('surround').max;
