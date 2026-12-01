@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kreuzung Wuppertal – Splat im Stadtmodell</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="panel">
+  <h1>Friedrich-Ebert-Str. / Obere Grünewalder Str.</h1>
+  <p class="muted">Gaussian Splat im 3D-Mesh der Stadt Wuppertal</p>
+  <p id="status">Lädt …</p>
+  <p id="mesherror"></p>
+  <h2>Ansicht</h2>
+  <div class="row"><button data-mode="0">Splat im Mesh</button><button data-mode="1">nur Mesh</button><button data-mode="2">nur Splat</button></div>
+  <label><input type="checkbox" id="cut" checked> Mesh im Splat-Bereich ausschneiden</label>
+  <div class="row"><button data-view="overview">Übersicht</button><button data-view="top">Draufsicht</button><button data-view="street">Straße</button></div>
+  <h2>Steuerung</h2>
+  <p class="muted">Maus: drehen, zoomen, verschieben. WASD laufen, Q/E runter/hoch, Shift schneller.<br>Quest 3: im Meta-Browser öffnen und unten auf <b>ENTER VR</b> tippen.</p>
+  <h2>Koordinaten (Klick in die Szene)</h2>
+  <pre id="coords">–</pre>
+  <p><a href="georef.html">Georeferenzierung bearbeiten</a></p>
+  <p class="muted">3D-Mesh: Stadt Wuppertal, bereitgestellt über cismet.</p>
+</div>
+<script type="module" src="app/viewer.js"></script>
+</body>
+</html>

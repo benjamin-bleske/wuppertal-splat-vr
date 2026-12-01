@@ -1,0 +1,41 @@
+{
+ "description": "Splat -> lokales ENU-System des Wuppertaler 3D-Mesh 2024. p_enu = scale * R(quaternion_xyzw) * p_splat + translation",
+ "method": "automatisch: GPS-Suchfenster + Wandabgleich + 3D-ICP (Punkt-zu-Ebene) gegen das Mesh",
+ "scale": 1.256885,
+ "quaternion_xyzw": [
+  -0.6111389,
+  0.3487019,
+  -0.34897268,
+  0.61897843
+ ],
+ "translation_enu": [
+  -1778.961,
+  1594.094,
+  -65.486
+ ],
+ "matrix_4x4_row_major": [
+  0.64509623,
+  0.00729312,
+  1.07868297,
+  -1778.9611798,
+  -1.07868831,
+  0.01188337,
+  0.64501907,
+  1594.09421304,
+  -0.0064558,
+  -1.25680742,
+  0.01235827,
+  -65.48598344,
+  0.0,
+  0.0,
+  0.0,
+  1.0
+ ],
+ "splat_origin": {
+  "lat": 51.25543668,
+  "lon": 7.13797949,
+  "height_ellipsoid_m": 142.559,
+  "utm32_e": 370066.421,
+  "utm32_n": 5679878.003
+ }
+}

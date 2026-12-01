@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Splat georeferenzieren</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="panel">
+  <h1>Splat georeferenzieren</h1>
+  <p class="muted">Start: automatisch ermittelte Lage. <a href="index.html?georef=local">Zum Viewer</a></p>
+  <p id="status">Lädt …</p>
+
+  <h2>1 · Prüfen</h2>
+  <div class="row"><button id="viewTop">Draufsicht</button><button id="view3d">3D</button></div>
+  <label><input type="checkbox" id="showSplat" checked> Splat</label>
+  <label><input type="checkbox" id="showMesh" checked> Mesh</label>
+  <label><input type="checkbox" id="wire"> Drahtgitter</label>
+  <label><input type="checkbox" id="blink"> Blinken</label>
+  <label><input type="checkbox" id="cut"> Ausschnitt</label>
+  <div class="row"><span>Schnitthöhe</span><input type="range" id="section" min="0.5" max="25" step="0.1" value="25"><span id="sectionOut">aus</span></div>
+
+  <h2>2 · Punktpaare</h2>
+  <div class="row"><button id="addPair">+ Punktpaar setzen</button></div>
+  <ol id="pairs"></ol>
+  <p id="rms"></p>
+  <div class="row">
+    <button id="solve4" disabled title="Maßstab, Drehung, Verschiebung; Neigung bleibt">Einpassen (ab 2)</button>
+    <button id="solve7" disabled title="zusätzlich Neigung">mit Neigung (ab 3)</button>
+  </div>
+
+  <h2>3 · Von Hand</h2>
+  <div class="row"><button data-tool="translate">Schieben</button><button data-tool="rotate">Drehen</button><button data-tool="scale">Skalieren</button><button data-tool="off" aria-pressed="true">Aus</button></div>
+  <div class="row"><span>Schrittweite</span><select id="step"><option value="1,1,1">grob (1 m, 1°, 1 %)</option><option value="0.1,0.1,0.1" selected>mittel (10 cm, 0,1°)</option><option value="0.02,0.02,0.02">fein (2 cm, 0,02°)</option></select></div>
+  <div class="grid">
+    <span>Ost <small>← →</small></span><button data-nudge="e,-1">−</button><button data-nudge="e,1">+</button>
+    <span>Nord <small>↓ ↑</small></span><button data-nudge="n,-1">−</button><button data-nudge="n,1">+</button>
+    <span>Höhe <small>F R</small></span><button data-nudge="u,-1">−</button><button data-nudge="u,1">+</button>
+    <span>Drehung <small>E Q</small></span><button data-nudge="yaw,-1">−</button><button data-nudge="yaw,1">+</button>
+    <span>Neigung Ost-Achse</span><button data-nudge="pitch,-1">−</button><button data-nudge="pitch,1">+</button>
+    <span>Neigung Nord-Achse</span><button data-nudge="roll,-1">−</button><button data-nudge="roll,1">+</button>
+    <span>Maßstab <small>Y X</small></span><button data-nudge="scale,-1">−</button><button data-nudge="scale,1">+</button>
+  </div>
+
+  <h2>4 · Ergebnis</h2>
+  <pre id="readout"></pre>
+  <div class="row"><button id="undo">Rückgängig (U)</button><button id="reset">Automatik</button><button id="save">Speichern</button></div>
+  <p id="saved" class="muted"></p>
+</div>
+<div id="hint" hidden></div>
+<script type="module" src="app/georef.js"></script>
+</body>
+</html>
