@@ -328,7 +328,8 @@ export function createScene(container, { onStatus = () => {} } = {}) {
     function look(dx, dy) {
       const c = getCamera();
       const k = c.fovY / canvas.clientHeight;
-      change({ heading: c.heading - dx * k, pitch: clampPitch(c.pitch + dy * k) });
+      // gleiche Richtung wie im 3D-Viewer: nach rechts ziehen dreht nach rechts, nach unten ziehen blickt nach unten
+      change({ heading: c.heading + dx * k, pitch: clampPitch(c.pitch - dy * k) });
     }
 
     function orbit(pivot, dx, dy) {
